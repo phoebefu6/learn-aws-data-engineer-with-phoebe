@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. Give each reader only what they need, use codes instead of names, open an encrypted file for another account, and find out who looked at a record. Ends with a 60-minute live build.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Who may see it, then build it - learn aws data engineer with phoebe">
+<meta property="og:description" content="Session 6 of 6. Give each reader only what they need, use codes instead of names, open an encrypted file for another account, and find out who looked at a record. Ends with a 60-minute live build.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/courses/06-who-may-see-it.html">
+<!-- social:end -->
+<title>Session 6 · Who may see it, then build it - learn aws data engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-data-engineer-with-phoebe</a> / Session 6 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Data Engineer with Phoebe · Session 6 of 6</div>
+<h1>Who may see it, <span class="accent">then build it</span></h1>
+<p class="sub">One table, and everybody wants a part of it. This session shows how to give each reader just enough, and ends with a 60-minute live build from one paragraph.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">80 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Share, hide, log</span><span class="a3" style="flex:12.0">15-75 · Live build</span><span class="a4" style="flex:1.2">75-80 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">The regional health office wants to know how long people wait. Reception needs names, but only for its own clinic. Finance needs fees, and nothing about health. And a patient asked who had looked at her record. Nobody could answer. &quot;Can you show me something in an hour?&quot; asks the director.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A tested data product that you built from one paragraph in an hour, and a clear answer to the question &quot;who can see this?&quot;</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers giving access</span><h2>Less, but enough</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">If people get too much, a secret gets out. If they get too little, they ask a friend for the whole file. Give each group exactly what its work needs.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One table of visits in the middle. Reception sees names, but only for its own clinic. Finance sees visit, clinic and fee. The health office gets weekly totals only. Every reading of the files is written to a log.">
+<defs><filter id="iaSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="iaAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.iaH{font:800 13px Inter,sans-serif;fill:#1B2038}.iaS{font:400 12px Inter,sans-serif;fill:#1B2038}.iaA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#iaSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="110" width="190" height="90" rx="10" fill="#C3CCEA"/><rect x="330" y="40" width="200" height="60" rx="10" fill="#FFFFFF"/><rect x="330" y="125" width="200" height="60" rx="10" fill="#FFFFFF"/><rect x="330" y="210" width="200" height="60" rx="10" fill="#FFFFFF"/><rect x="640" y="40" width="210" height="60" rx="10" fill="#FFFFFF"/><rect x="640" y="125" width="210" height="60" rx="10" fill="#FFFFFF"/><rect x="640" y="210" width="210" height="60" rx="10" fill="#86DDB8"/><path d="M224 140 L325 74" marker-end="url(#iaAr)"/><path d="M224 155 L325 155" marker-end="url(#iaAr)"/><path d="M224 170 L325 236" marker-end="url(#iaAr)"/><path d="M534 70 L635 70" marker-end="url(#iaAr)"/><path d="M534 155 L635 155" marker-end="url(#iaAr)"/><path d="M534 240 L635 240" marker-end="url(#iaAr)"/><path d="M125 204 L125 262" marker-end="url(#iaAr)" stroke-dasharray="7 6"/><rect x="30" y="266" width="190" height="36" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/></g>
+<text class="iaH" x="46" y="146">Visits</text><text class="iaS" x="46" y="166">names, fees, waiting times</text><text class="iaH" x="46" y="289">Log: who read what</text><text class="iaH" x="346" y="66">Some columns, some rows</text><text class="iaS" x="346" y="86">own clinic only</text><text class="iaH" x="656" y="66">Reception</text><text class="iaS" x="656" y="86">can call the next patient</text><text class="iaH" x="346" y="151">Some columns</text><text class="iaS" x="346" y="171">visit, clinic, fee</text><text class="iaH" x="656" y="151">Finance</text><text class="iaS" x="656" y="171">can send the bill</text><text class="iaH" x="346" y="236">Totals only</text><text class="iaS" x="346" y="256">small groups are hidden</text><text class="iaH" x="656" y="236">Health office</text><text class="iaS" x="656" y="256">learns nobody's name</text></svg><figcaption>🔍 Click to zoom - one table, three views, and one log</figcaption></figure>
+<p><strong>Try it.</strong> Choose for each reader. All of them should be able to work, and nobody should see more than that.</p>
+<div class="lp-box" id="access-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>How AWS does this<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>You want</th><th>Use</th></tr><tr><td><strong>Only some columns or rows of a table in S3</strong></td><td>Lake Formation data filters. Athena and other services follow them</td></tr><tr><td><strong>The same rule for many tables</strong></td><td>Lake Formation tags, such as <code>content = health</code></td></tr><tr><td><strong>Hide a part of a value in Redshift</strong></td><td>Dynamic data masking</td></tr><tr><td><strong>Find personal data that nobody told you about</strong></td><td>Amazon Macie in S3, or sensitive data detection in Glue</td></tr></table><p>One trap: old tables in the catalog may still be open to everybody who has IAM access. Lake Formation calls this group <code>IAMAllowedPrincipals</code>. Remove it from a table, or your filters protect nothing.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Go deeper<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p><a href="https://phoebefu6.github.io/learn-lake-formation-athena-with-phoebe/">Lake Formation and Athena ↗</a> practises filters and tags. <a href="https://phoebefu6.github.io/learn-privacy-engineering-with-phoebe/">Privacy Engineering ↗</a> asks what still points to a person after the names are gone.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers codes instead of names</span><h2>A hash alone is not a secret</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">An analyst wants to know whether the same patient came twice, but not who it is. So you replace the patient number with a code. Many people use a hash, such as SHA-256.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Why that is not enough<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>There are only a few thousand patient numbers. Anybody can calculate the hash of all of them in less than a second, and compare. So add a secret key. This is called HMAC. Without the key, nobody can do the calculation.</p><p>Keep the key in AWS Secrets Manager, and not next to the data. If you change it, all codes change.</p><p>The code is still personal data as long as somebody has the key. It protects people, but it does not make the table free for everybody.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Totals can talk too<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>&quot;Station View, over 65, one patient, waited 80 minutes.&quot; In a small town, people know who that is. So hide groups with fewer than, for example, five patients.</p><p>And check the other tables. If the health office also gets the total for the whole clinic, they can subtract and find the hidden group. Ask the privacy officer for the right limit.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers keys and logs</span><h2>Who opened it?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">New files in S3 are encrypted by default. With your own key in AWS KMS, you also decide who may open them. That gives you a third door.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A reader in another account wants an encrypted file. Three doors have to be open: the permission of the reader, the policy of the bucket, and the policy of the key. If the key says no, the file stays closed.">
+<defs><filter id="ibSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="ibAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.ibH{font:800 13px Inter,sans-serif;fill:#1B2038}.ibS{font:400 12px Inter,sans-serif;fill:#1B2038}.ibA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#ibSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="80" width="150" height="64" rx="10" fill="#C3CCEA"/><rect x="250" y="80" width="120" height="64" rx="10" fill="#E6F8F0"/><rect x="400" y="80" width="120" height="64" rx="10" fill="#E6F8F0"/><rect x="550" y="80" width="120" height="64" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="710" y="80" width="140" height="64" rx="10" fill="#86DDB8"/><path d="M184 112 L245 112" marker-end="url(#ibAr)"/><path d="M374 112 L395 112" marker-end="url(#ibAr)"/><path d="M524 112 L545 112" marker-end="url(#ibAr)"/><path d="M674 112 L705 112" marker-end="url(#ibAr)"/></g>
+<text class="ibH" x="46" y="108">Reader</text><text class="ibS" x="46" y="128">another account</text><text class="ibH" x="266" y="108">Reader</text><text class="ibS" x="266" y="128">may read S3</text><text class="ibH" x="416" y="108">Bucket</text><text class="ibS" x="416" y="128">lets them in</text><text class="ibH" x="566" y="108">Key</text><text class="ibS" x="566" y="128">lets them open</text><text class="ibH" x="726" y="108">The file</text><text class="ibS" x="726" y="128">readable</text><text class="ibA" x="250" y="60">THREE PERMISSIONS, AND ALL OF THEM ARE NEEDED</text><text class="ibS" x="30" y="200">&quot;Access denied&quot;, although the bucket policy is right? Look at the policy of the KMS key.</text></svg><figcaption>🔍 Click to zoom - the third door is the one that people forget</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Switch the log on before you need it<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>AWS CloudTrail writes down who changed settings. It does <strong>not</strong> write down who read a file in S3, unless you switch on data events. They cost extra, so choose the folders with patient data.</p><p>You cannot switch it on for last year. This is why the clinics had no answer.</p><p>For questions in Athena, you can look at the query history for 45 days.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>&quot;Please correct my record&quot;<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>With an Iceberg table, Athena can change or delete one row. But older versions of the table still have the old row, until you remove them. Plan for that, and do not forget the copies: the waiting area, the exports, the backups. You will do this in the AWS lab.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>A note about CloudTrail Lake<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>CloudTrail Lake has been closed to new customers since 31 May 2026. For a new account, send the log to S3, and ask questions with Athena. Older practice questions may still name CloudTrail Lake.</p></div></details></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Live build: one table, three readers</h2><span class="tag demo">★ 60 min · build it yourself</span></div>
+<p class="lede">This one is practice for an interview, and for a first week with a customer. You have one hour, one paragraph and an empty file. Talk out loud the whole time. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="6" data-minutes="60"></div>
+<div class="steps"><div class="step"><p><strong>Read and ask (8 min).</strong> Open <code>starter/session-06/request.md</code>. Write down five questions for the director. Then answer them yourself, and say each answer out loud as an assumption.</p><div class="prompt-box good"><span class="label">★ Questions worth asking</span>What will the health office decide with these numbers?
+How small may a group be before it has to be hidden?
+May reception see patients who changed to another clinic?
+Which wrong values do we know about in this data?
+Who answers the patient who asks, and how fast?</div></div><div class="step"><p><strong>Draw it (4 min).</strong> On paper, draw the way from the raw file to each reader. Mark the place where the names disappear. It should be as early as possible.</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-06
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code> (30 min).</strong> Get <code>sort_out</code> and <code>view</code> working first. Then you can already show something. After that, hide the names, and build the weekly table.</p><div class="prompt-box good"><span class="label">★ The five functions</span>sort_out(rows)             good rows, and refused ones with a reason
+token(patient, secret)     a code that needs a secret
+hide(row, secret)          no name, no birth date, an age group
+view(rows, role, clinic)   only what this role may see
+weekly(rows, least)        totals, and small groups are hidden</div></div><div class="step"><p><strong>Run the demo (2 min).</strong> Run <code>python3 drill.py</code>. One group is hidden. Could the health office still find out its number? Look also at the last three lines. What would you ask j.brandt?</p><div class="prompt-box good"><span class="label">★ What you should see</span>176 good, 4 refused: V-017 (no patient), V-041 (clinic), V-078 (wait), V-102 (wait)
+
+reception at Station View: {'visit': 'V-010', 'name': 'Hana Alder', 'clinic': 'Station View', 'status': 'missed'}
+finance:                   {'visit': 'V-001', 'clinic': 'Orchard Road', 'fee': '80'}
+analyst:                   {'clinic': 'Orchard Road', 'wait': '6', 'patient': 'eb1c40c6bc3d', 'age': '0-39'}
+a visitor:                 []
+
+for the health office   age      patients  wait
+Harbour Street          0-39       hidden      
+Harbour Street          40-64           7    26
+Harbour Street          65+             7    30
+Mill Lane               0-39            7    23
+Mill Lane               40-64          10    16
+Mill Lane               65+            14    34
+Orchard Road            0-39           15    22
+Orchard Road            40-64           7    25
+Orchard Road            65+             7    37
+Station View            0-39            6    26
+Station View            40-64           5    20
+Station View            65+             5    36
+
+Who looked at the record of P-0117?
+  2027-01-19 09:12  m.okafor    appointment
+  2027-01-21 15:40  t.reyes     bill
+  2027-01-21 22:47  j.brandt    NO REASON GIVEN</div></div><div class="step"><p><strong>Change it, as a customer would (10 min).</strong> The director now says: &quot;The analyst needs to see whether a patient came to two clinics. And finance wants the total for each patient, without knowing who it is.&quot; Change <code>RULES</code> and your code. Keep the seven tests passing, and add one test of your own.</p></div><div class="step"><p><strong>Present it (5 min).</strong> Show it to an imaginary director. Begin with the health office's question, not with your code. Show what each reader sees. End with one risk that is left, and what you need from them. Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good opening.</strong> "The health office asked two things: how long do people wait, and do older people wait longer? Here is the table. In every clinic, patients over 65 wait longer than the other groups we can show: between 30 and 37 minutes on average. There is no name in it, and one small group is hidden. Now let me show you what reception sees, and what finance sees. And here is the answer for your patient: three people opened her record last week. One of them, at a quarter to eleven at night, gave no reason. You will want to ask about that."</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the hour is up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def sort_out(rows: list[dict]) -&gt; tuple[list[dict], list[tuple[str, str]]]:
+    """(good rows, refused). Refused is a list of (visit, reason). Use the first reason that fits:
+
+    "no patient"  the patient is empty
+    "clinic"      the clinic is not in CLINICS
+    "wait"        the wait is not a whole number from 0 to 600
+    """
+    good, refused = [], []
+    for row in rows:
+        reason = ("no patient" if not row["patient"] else "clinic" if row["clinic"] not in CLINICS
+                  else "wait" if not (row["wait"].isdigit() and int(row["wait"]) &lt;= 600) else None)
+        if reason:
+            refused.append((row["visit"], reason))
+        else:
+            good.append(row)
+    return good, refused
+
+
+def token(patient: str, secret: bytes) -&gt; str:
+    """A code instead of the patient number: the first 12 characters of HMAC-SHA256, as hex.
+
+    The same patient gets the same code every week. Without the secret, nobody can calculate it.
+    """
+    return hmac.new(secret, patient.encode(), hashlib.sha256).hexdigest()[:12]
+
+
+def hide(row: dict, secret: bytes, year: int = 2027) -&gt; dict:
+    """A new row without name and birth date. `patient` becomes its token, and `age` is one of "0-39", "40-64", "65+"."""
+    age = year - int(row["born"][:4])
+    out = {k: v for k, v in row.items() if k not in ("name", "born")}
+    return {**out, "patient": token(row["patient"], secret), "age": "0-39" if age &lt; 40 else "40-64" if age &lt; 65 else "65+"}
+
+
+def view(rows: list[dict], role: str, clinic: str | None = None) -&gt; list[dict]:
+    """What this role may see: only its columns, and only the rows of `clinic` if the rule says own_clinic.
+
+    A role that is not in RULES sees nothing: [].
+    """
+    rule = RULES.get(role)
+    if not rule:
+        return []
+    return [{c: row[c] for c in rule["columns"]} for row in rows if not rule["own_clinic"] or row["clinic"] == clinic]
+
+
+def weekly(rows: list[dict], least: int = 5) -&gt; list[dict]:
+    """For the health office, from hidden rows: one line for each clinic and age group, sorted.
+
+    {"clinic", "age", "patients", "wait"}: number of different patients, and their average wait in whole minutes (round).
+    If a group has fewer than `least` patients, both numbers are None.
+    """
+    groups = {}
+    for row in rows:
+        groups.setdefault((row["clinic"], row["age"]), []).append(row)
+    out = []
+    for (clinic, age), found in sorted(groups.items()):
+        patients = len({row["patient"] for row in found})
+        wait = round(sum(int(row["wait"]) for row in found) / len(found))
+        out.append({"clinic": clinic, "age": age, "patients": patients if patients &gt;= least else None, "wait": wait if patients &gt;= least else None})
+    return out
+
+
+def who_looked(reads: list[dict], patient: str) -&gt; list[tuple[str, str, str]]:
+    """Given: the answer for a patient who asks. (time, person, reason), oldest first."""
+    return sorted((r["time"], r["person"], r["reason"] or "NO REASON GIVEN") for r in reads if r["patient"] == patient)</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: find the hidden group<span class="mini">15 min</span><span class="caret">▶</span></summary><div class="body"><p>Add a line with the total for each clinic to the weekly table. Now play the health office: calculate the number that you hid. Then change <code>weekly</code> so that this is no longer possible. A common way is to hide a second group in the same clinic too.</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Keep going</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Do the live build again in a week</strong>, with a friend who plays the director and interrupts you twice.</li><li><strong>Do the AWS lab.</strong> It uses sessions 2, 5 and 6 on a real account.</li><li><strong>Write one story</strong> with a number before and a number after, such as the night job from session 2. Tell it in two minutes.</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 6 in your passport.</p><div class="quiz-q" data-answer="2"><p class="qtext">1 · You replace patient numbers with their SHA-256 hash. Why can an analyst still find P-0117?</p><button class="qopt" type="button">A · SHA-256 is too short</button><button class="qopt" type="button">B · The hash changes every week</button><button class="qopt" type="button">C · They can hash all numbers and compare</button><button class="qopt" type="button">D · They can see the name in the hash</button><p class="qwhy">There are only a few thousand possible numbers. Use a hash with a secret key (HMAC), and keep the key away from the analyst.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · A partner account may read your bucket. Its role has all S3 rights. It still gets &quot;access denied&quot; for encrypted files. What is missing?</p><button class="qopt" type="button">A · Permission to use the KMS key</button><button class="qopt" type="button">B · A larger bucket</button><button class="qopt" type="button">C · A second bucket policy</button><button class="qopt" type="button">D · Data events in CloudTrail</button><p class="qwhy">The partner has to be allowed in the policy of the key, and also in its own IAM policy. One of the two is not enough.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · A patient asks who read her file in S3 last March. CloudTrail was on, with the usual settings. Can you answer?</p><button class="qopt" type="button">A · Yes, CloudTrail writes down everything</button><button class="qopt" type="button">B · Yes, but only for 45 days</button><button class="qopt" type="button">C · Yes, if the bucket is encrypted</button><button class="qopt" type="button">D · No, reading files is not in the log by default</button><p class="qwhy">Reading a file is a data event. You have to switch data events on, and they cost extra. You cannot add them later for the past.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Lake Formation Developer Guide</span><span class="note">Filters for columns and rows, tags, and the group IAMAllowedPrincipals; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS KMS Developer Guide and Amazon S3 User Guide</span><span class="note">Keys for another account, encryption by default since January 2023</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS CloudTrail User Guide</span><span class="note">Data events are off by default; CloudTrail Lake is closed to new customers</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Glue: sensitive data detection; Amazon Macie; Redshift data masking</span><span class="note">Named with one use each</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Privacy law</span><span class="note">Not covered. The limit of five patients is an example. Ask your privacy officer</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The people, visits and staff names are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 6 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Less, but enough</b><span>Too little access also leaks.</span></div><div class="cheat-item"><b>Hash + secret</b><span>A hash alone can be guessed.</span></div><div class="cheat-item"><b>Small groups</b><span>Hide them. Check that nobody can subtract.</span></div><div class="cheat-item"><b>Three doors</b><span>Reader, bucket, key.</span></div><div class="cheat-item"><b>Data events</b><span>Off by default. Switch on early.</span></div><div class="cheat-item"><b>Demo</b><span>Start with their question.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">What next</span><p>A real account. So far, you have imitated the services in Python. In the AWS lab, you start a slow Spark job, find the long bar on a real screen, and repair it.</p></div>
+<footer class="pagefoot"><span>Session 6 of 6 · learn-aws-data-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="05-stop-the-bad-load.html">← Prev: Stop the bad load</a> &nbsp;·&nbsp; <a href="aws-lab.html">Next: AWS lab: find the slow worker →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. Stop a file with a renamed column before it reaches the report, try again only when that helps, make a job safe to run twice, and choose between Step Functions and Airflow. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Stop the bad load - learn aws data engineer with phoebe">
+<meta property="og:description" content="Session 5 of 6. Stop a file with a renamed column before it reaches the report, try again only when that helps, make a job safe to run twice, and choose between Step Functions and Airflow. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/courses/05-stop-the-bad-load.html">
+<!-- social:end -->
+<title>Session 5 · Stop the bad load - learn aws data engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-data-engineer-with-phoebe</a> / Session 5 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Data Engineer with Phoebe · Session 5 of 6</div>
+<h1>Stop the <span class="accent">bad load</span></h1>
+<p class="sub">Every job was green, and the report said 0. This session shows how to keep a bad file outside, how to try again without harm, and what should start your jobs.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Check, repeat, start</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">On Wednesday morning, the report says that the four clinics earned nothing on 20 January. Every job was green. The clinics' program had an update, and the column &quot;fee&quot; is now called &quot;amount&quot;. The job did not find a fee, so it wrote 0.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A night job that you do not have to watch: bad files wait outside, short faults repair themselves, and running it twice does no harm.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers checks before the table</span><h2>A green job can be wrong</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A job is green if the program did not crash. That says nothing about the data. So check the data, and do it <strong>before</strong> anybody can see it.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A file arrives and waits in a waiting area. A check looks at it. A good file goes into the visits table and then the report. A bad file stays in the waiting area, and a person gets a message. The report keeps showing yesterday.">
+<defs><filter id="haSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="21" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="haAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.haH{font:800 13px Inter,sans-serif;fill:#1B2038}.haS{font:400 12px Inter,sans-serif;fill:#1B2038}.haA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#haSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="100" width="160" height="60" rx="10" fill="#C3CCEA"/><rect x="250" y="100" width="150" height="60" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="460" y="100" width="140" height="60" rx="10" fill="#E6F8F0"/><rect x="670" y="60" width="180" height="56" rx="10" fill="#86DDB8"/><rect x="670" y="170" width="180" height="56" rx="10" fill="#FFFFFF"/><path d="M194 130 L245 130" marker-end="url(#haAr)"/><path d="M404 130 L455 130" marker-end="url(#haAr)"/><path d="M604 122 L665 92" marker-end="url(#haAr)"/><path d="M530 164 L530 198 L665 198" marker-end="url(#haAr)"/><path d="M500 164 C480 226 360 226 332 166" marker-end="url(#haAr)" stroke-dasharray="7 6"/></g>
+<text class="haH" x="46" y="126">File from a clinic</text><text class="haS" x="46" y="146">&quot;fee&quot; is now &quot;amount&quot;</text><text class="haH" x="266" y="126">Waiting area</text><text class="haS" x="266" y="146">nobody reads here</text><text class="haH" x="476" y="126">Check</text><text class="haS" x="476" y="146">columns, rows, ids</text><text class="haH" x="686" y="86">Table and report</text><text class="haS" x="686" y="104">only good files</text><text class="haH" x="686" y="196">Message to a person</text><text class="haS" x="686" y="214">which file, what is wrong</text><text class="haA" x="612" y="82">GOOD</text><text class="haA" x="546" y="186">BAD</text><text class="haS" x="30" y="272">A bad file stays outside. The report shows yesterday, and says so.</text></svg><figcaption>🔍 Click to zoom - the check stands before the table, not behind it</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Five checks that find most problems<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Check</th><th>It finds</th></tr><tr><td><strong>Are all agreed columns there?</strong></td><td>A renamed or missing column</td></tr><tr><td><strong>Is the number of rows near the usual number?</strong></td><td>Half a file, or an empty one</td></tr><tr><td><strong>Is each id there, and only once?</strong></td><td>Double rows</td></tr><tr><td><strong>Are all values on the list?</strong></td><td>A new status that nobody told you about</td></tr><tr><td><strong>Is the newest row from today?</strong></td><td>Yesterday's file, sent again</td></tr></table><p>Keep it short. Twenty checks that ring every day are soon ignored.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>The same in AWS Glue Data Quality<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Rules in Glue's own language</span>Rules = [
+  ColumnExists "fee",
+  IsComplete "visit",
+  IsUnique "visit",
+  ColumnValues "status" in ["booked", "came", "missed"],
+  RowCount &gt; 40
+]</div><p>In a Glue job, choose what happens when a rule fails. The option you want is &quot;Fail job without loading to target data&quot;. The other one, &quot;Fail job after loading data to target&quot;, tells you when it is too late.</p><p>Rules can also look back: <code>RowCount &gt; avg(last(5)) * 0.5</code> compares with the last five runs.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>What a crawler does with a renamed column<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A Glue crawler looks at new files and can change the table in the catalog by itself. After a rename, your table may have both columns, one of them empty. For tables that reports use, let the crawler only write a log, or do without one. Change the table on purpose, together with the people who read it.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers trying again, and running twice</span><h2>Some faults go away</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Every night, something small goes wrong. If a service was busy, try again. If a password is wrong, trying again only costs time.</p>
+<p><strong>Try it.</strong> Four nights, four problems. Which settings let you sleep?</p>
+<div class="lp-box" id="night-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Wait longer each time<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>If a service is busy, do not ask again at once, and not all together. Wait one minute, then two, then four. Step Functions does this with <code>IntervalSeconds</code> and <code>BackoffRate</code>. Set <code>JitterStrategy</code> to <code>FULL</code>, so that many jobs do not come back at the same second.</p></div></details>
+<figure class="zoomable"><svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, running Friday twice adds the rows again, so Friday has 154 visits. On the right, running Friday twice replaces the day, so it still has 77 visits.">
+<defs><filter id="hbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="hbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.hbH{font:800 13px Inter,sans-serif;fill:#1B2038}.hbS{font:400 12px Inter,sans-serif;fill:#1B2038}.hbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#hbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="112" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="194" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="276" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="470" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="552" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="634" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="716" y="130" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="358" y="130" width="72" height="56" rx="10" fill="#86DDB8"/><rect x="358" y="66" width="72" height="56" rx="10" fill="#86DDB8"/><rect x="798" y="130" width="72" height="56" rx="10" fill="#86DDB8"/><path d="M834 70 L834 124" marker-end="url(#hbAr)"/></g>
+<text class="hbA" x="30" y="44">ADD THE ROWS</text><text class="hbA" x="470" y="44">REPLACE THE DAY</text><text class="hbS" x="44" y="162">Jan 18</text><text class="hbS" x="126" y="162">Jan 19</text><text class="hbS" x="208" y="162">Jan 20</text><text class="hbS" x="290" y="162">Jan 21</text><text class="hbS" x="372" y="162">Jan 22</text><text class="hbS" x="484" y="162">Jan 18</text><text class="hbS" x="566" y="162">Jan 19</text><text class="hbS" x="648" y="162">Jan 20</text><text class="hbS" x="730" y="162">Jan 21</text><text class="hbS" x="812" y="162">Jan 22</text><text class="hbS" x="372" y="98">Jan 22</text><text class="hbS" x="758" y="90">second run</text><text class="hbS" x="30" y="222">154 visits on 22 January, and double income</text><text class="hbS" x="470" y="222">77 visits, however often you run it</text></svg><figcaption>🔍 Click to zoom - from the drill: 22 January was loaded twice by mistake</figcaption></figure>
+<details class="card"><summary><span class="mode live">Live</span>Safe to run twice<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Somebody will run the job twice: you, a retry, or a colleague who wants to be sure. So a run must not <strong>add</strong> a day. It must <strong>replace</strong> it.</p><table class="clean"><tr><th>Where</th><th>How</th></tr><tr><td><strong>Files in S3, one folder for each day</strong></td><td>Replace the folder. In Spark, set <code>partitionOverwriteMode</code> to <code>dynamic</code>. The default, static, can remove the other days too</td></tr><tr><td><strong>Iceberg table</strong></td><td><code>MERGE</code> by visit, or replace the day</td></tr><tr><td><strong>Redshift</strong></td><td>Delete the day and load it again, in one transaction</td></tr></table><p>Give the day to the job as a value. A job that always uses &quot;today&quot; cannot repair last Tuesday.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers who starts what</span><h2>Step Functions or Airflow</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Load, check, refresh, tell somebody. Something has to start these steps in the right order. This is called <strong>orchestration</strong>.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Three ways on AWS<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th></th><th>Step Functions</th><th>Amazon MWAA (Airflow)</th><th>Glue workflows</th></tr><tr><td><strong>You write</strong></td><td>A plan in JSON, or draw it</td><td>Python</td><td>Triggers between Glue jobs</td></tr><tr><td><strong>Good when</strong></td><td>Your steps are AWS services</td><td>Your team knows Airflow, or needs its many connectors</td><td>There are only Glue jobs and crawlers</td></tr><tr><td><strong>You pay</strong></td><td>For each step: $0.025 for 1,000</td><td>For the environment, every hour, also when nothing runs</td><td>Nothing extra</td></tr></table><p>For one night job with six steps, Step Functions costs less than one cent a month. The first 4,000 steps each month are free. A small Airflow environment is $0.49 an hour, about $350 a month, before anything runs. There is also a serverless kind of MWAA, which is paid for each task.</p><p>US East, read in December 2026.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Start again in the middle<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Step 5 of 6 failed. With <strong>redrive</strong>, Step Functions starts again at the step that failed, for up to 14 days. This works for standard workflows. It is only safe if each step can run twice.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>One step in Step Functions<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Start a Glue job, and wait for it</span>"Load one day": {
+  "Type": "Task",
+  "Resource": "arn:aws:states:::glue:startJobRun.sync",
+  "Parameters": {"JobName": "load-day", "Arguments": {"--day.$": "$.day"}},
+  "Retry": [{"ErrorEquals": ["Glue.ConcurrentRunsExceededException"],
+             "IntervalSeconds": 60, "MaxAttempts": 3, "BackoffRate": 2}],
+  "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "Tell a person"}],
+  "Next": "Refresh the report"
+}</div><p>The word <code>.sync</code> means: wait until the job has finished. Without it, the next step starts at once, while the job is still running. This example was not deployed.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Go deeper<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p><a href="https://phoebefu6.github.io/learn-data-orchestration-with-phoebe/">Data Orchestration ↗</a> is about Airflow and its relatives. <a href="https://phoebefu6.github.io/learn-medallion-lake-aws-with-phoebe/">Medallion Lake on AWS ↗</a> has more on Glue quality rules. <a href="https://phoebefu6.github.io/learn-data-observability-with-phoebe/">Data Observability ↗</a> watches many tables at once.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Who may change the file?</strong> Write down the columns, the time and the person to call, and agree on it with the clinic. This is a data contract. It does not stop mistakes, but on the next Wednesday you know whom to call.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>A night job that you do not have to watch</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">Five days, eight runs. One file has a renamed column, one is only a third of the day, one night the service is busy, and one day is loaded twice. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="5" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>starter/session-05/nights.csv</code>. Then compare the first lines of <code>files/jan-19.csv</code> and <code>files/jan-20.csv</code>. What would a report show for 20 January?</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-05
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> Do <code>night</code> last. It only puts the others together. A wrong file is not a crash: return the old table and a message.</p><div class="prompt-box good"><span class="label">★ The five functions</span>check(rows, usual)                 a list of problems, or []
+replace_day(table, day, rows)      safe to run twice
+retry(task, tries)                 only if it was busy
+night(table, day, fetch, usual)    fetch, check, replace
+usual_rows(table)                  the average day</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. In the middle column, 20 January has the right income. Why is it still wrong?</p><div class="prompt-box good"><span class="label">★ What you should see</span>2027-01-18  jan-18.csv        loaded 84
+2027-01-19  jan-19.csv        loaded 89
+2027-01-20  jan-20.csv        held: missing column: fee
+2027-01-20  jan-20-again.csv  loaded 91
+2027-01-21  jan-21.csv        held: too few rows: 31
+2027-01-21  jan-21-again.csv  loaded 92
+2027-01-22  jan-22.csv        loaded 77
+2027-01-22  jan-22.csv        loaded 77
+
+day                  correct     just add it        your job
+2027-01-18        84 / 4,095      84 / 4,095      84 / 4,095
+2027-01-19        89 / 4,300      89 / 4,300      89 / 4,300
+2027-01-20        91 / 3,995     182 / 3,995      91 / 3,995
+2027-01-21        92 / 4,195     123 / 5,610      92 / 4,195
+2027-01-22        77 / 3,715     154 / 7,430      77 / 3,715
+
+same as the correct visits: True</div></div><div class="step"><p><strong>Write to the clinic (3 min).</strong> Three sentences: what you found in the file, what the report shows until it is repaired, and what you need from them. Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good message.</strong> "Good morning. In your file of 20 January, the column 'fee' is now called 'amount'. We did not load it, so the report still shows 19 January, and says so. Could you send the file again with the old name today, and tell us before the next change?"</p></div><div class="callout tip"><p><strong>Why not just accept both names?</strong> You could, and sometimes you should. But today it is a new name, and tomorrow it is a new meaning, such as a fee without tax. Ask first. Then change the check on purpose.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def check(rows: list[dict], usual: float) -&gt; list[str]:
+    """What is wrong with this file, in this order. An empty list means: load it.
+
+    "missing column: fee"   for each of COLUMNS that is not in the first row. If any is missing, or the file is empty, stop here
+    "too few rows: 12"      fewer than half of `usual`. An empty file has 0 rows
+    "visit twice: V-7"      for each visit that is there more than once, sorted
+    "unknown status: done"  for each status that is not in STATUS, sorted
+    """
+    if not rows:
+        return ["too few rows: 0"]
+    missing = [c for c in COLUMNS if c not in rows[0]]
+    if missing:
+        return [f"missing column: {c}" for c in missing]
+    problems = [f"too few rows: {len(rows)}"] if len(rows) &lt; usual / 2 else []
+    visits = [row["visit"] for row in rows]
+    problems += [f"visit twice: {v}" for v in sorted({v for v in visits if visits.count(v) &gt; 1})]
+    return problems + [f"unknown status: {s}" for s in sorted({row["status"] for row in rows} - STATUS)]
+
+
+def replace_day(table: list[dict], day: str, rows: list[dict]) -&gt; list[dict]:
+    """A new table: all other days as they were, and only `rows` for this day. Running it twice changes nothing."""
+    return [row for row in table if row["day"] != day] + rows
+
+
+def retry(task, tries: int = 3):
+    """Call task() and return its result. If it is Busy, call it again, `tries` times in all.
+
+    After the last try, let Busy through. Let every other fault through at once: trying again would not help.
+    """
+    for n in range(1, tries + 1):
+        try:
+            return task()
+        except Busy:
+            if n == tries:
+                raise
+
+
+def night(table: list[dict], day: str, fetch, usual: float) -&gt; tuple[list[dict], str]:
+    """One night: fetch the rows (with retry), check them, and replace the day. Return (table, message).
+
+    "loaded 84"              the new table
+    "held: &lt;the problems&gt;"   the old table, unchanged. Join the problems with ", "
+    "failed: busy"           the old table, unchanged
+    """
+    try:
+        rows = retry(fetch)
+    except Busy:
+        return table, "failed: busy"
+    problems = check(rows, usual)
+    if problems:
+        return table, "held: " + ", ".join(problems)
+    return replace_day(table, day, rows), f"loaded {len(rows)}"
+
+
+def usual_rows(table: list[dict]) -&gt; float:
+    """The average number of rows for each day that is in the table. 0 for an empty table."""
+    days = {row["day"] for row in table}
+    return len(table) / len(days) if days else 0
+
+
+def fetcher(name: str, busy: int):
+    """Given: a function that is Busy a few times, and then returns the rows."""
+    left = [busy]
+
+    def fetch():
+        if left[0]:
+            left[0] -= 1
+            raise Busy(name)
+        return read(f"files/{name}")
+
+    return fetch</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: the slow change<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>Each day, 5% fewer rows arrive. No day is below half of the usual number, because the usual number falls too. After a month, most of the rows are gone. Write a check that finds this. What do you compare with?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 6</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Ask for a job that loads <code>jan-20.csv</code> into a table. Does it stop at the renamed column, or does it write 0?</li><li><strong>Ask about one job at work:</strong> what happens if somebody runs it twice today?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 5 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · A column was renamed. All jobs are green, and the report shows 0. What was missing?</p><button class="qopt" type="button">A · More memory</button><button class="qopt" type="button">B · A check before the data reaches the report</button><button class="qopt" type="button">C · A second try</button><button class="qopt" type="button">D · A faster crawler</button><p class="qwhy">The program did not crash, so the job was green. Only a look at the data can find this, and it has to happen before anybody sees the report.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">2 · Which fault should your job try again by itself?</p><button class="qopt" type="button">A · A column is missing</button><button class="qopt" type="button">B · The password is wrong</button><button class="qopt" type="button">C · The service answers &quot;too many requests&quot;</button><button class="qopt" type="button">D · The file has twice as many rows as usual</button><p class="qwhy">A busy service is free again after a short time. The others stay wrong until a person does something.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · In Step Functions, the report starts while the Glue job is still running. What do you check first?</p><button class="qopt" type="button">A · Whether the step uses startJobRun.sync</button><button class="qopt" type="button">B · The number of workers</button><button class="qopt" type="button">C · Whether the workflow is an express workflow</button><button class="qopt" type="button">D · The size of the files</button><p class="qwhy">Without .sync, Step Functions only starts the job and goes on. With .sync, it waits for the end. Express workflows do not support .sync at all.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Glue Data Quality and its rule language</span><span class="note">Rules, looking back at earlier runs, what happens after a failure; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Step Functions Developer Guide and price page</span><span class="note">Standard and express, trying again, redrive, waiting for Glue</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon MWAA price page and questions</span><span class="note">Hourly price, the serverless kind, and AWS's own advice on when to choose it</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Apache Spark configuration</span><span class="note">partitionOverwriteMode: static is the default</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Glue workflows and data contracts</span><span class="note">Named, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The files and faults are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 5 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Green is not right</b><span>Check the data, not only the job.</span></div><div class="cheat-item"><b>Check first</b><span>Then load. Bad files wait outside.</span></div><div class="cheat-item"><b>Try again</b><span>Only if the fault can go away.</span></div><div class="cheat-item"><b>Replace the day</b><span>Never just add rows.</span></div><div class="cheat-item"><b>.sync</b><span>Wait until the job has finished.</span></div><div class="cheat-item"><b>Tell a person</b><span>Which file, what is wrong, what you need.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Who may see it, then build it. The data is complete, fast and checked. Now the health office wants some of it. Reception and finance do too. And a patient asks who has looked at her record.</p></div>
+<footer class="pagefoot"><span>Session 5 of 6 · learn-aws-data-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="04-visits-that-arrive-all-day.html">← Prev: Visits that arrive all day</a> &nbsp;·&nbsp; <a href="06-who-may-see-it.html">Next: Who may see it, then build it →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+patient,area
+P-0001,Harbour
+P-0002,Harbour
+P-0003,Station quarter
+P-0004,Outside the city
+P-0005,Old Town
+P-0006,Old Town
+P-0007,Outside the city
+P-0008,Station quarter
+P-0009,Harbour
+P-0010,Harbour
+P-0011,Outside the city
+P-0012,Outside the city
+P-0013,Outside the city
+P-0014,Harbour
+P-0015,Harbour
+P-0016,Harbour
+P-0017,Outside the city
+P-0018,Old Town
+P-0019,Old Town
+P-0020,Harbour
+P-0021,Old Town
+P-0022,Station quarter
+P-0023,Old Town
+P-0024,Station quarter
+P-0025,Outside the city
+P-0026,Outside the city
+P-0027,Outside the city
+P-0028,Outside the city
+P-0029,Outside the city
+P-0030,Harbour
+P-0031,Station quarter
+P-0032,Old Town
+P-0033,Old Town
+P-0034,Harbour
+P-0035,Outside the city
+P-0036,Harbour
+P-0037,Station quarter
+P-0038,Outside the city
+P-0039,Station quarter
+P-0040,Outside the city
+P-0041,Outside the city
+P-0042,Station quarter
+P-0043,Outside the city
+P-0044,Harbour
+P-0045,Station quarter
+P-0046,Old Town
+P-0047,Station quarter
+P-0048,Harbour
+P-0049,Station quarter
+P-0050,Old Town
+P-0051,Harbour
+P-0052,Station quarter
+P-0053,Station quarter
+P-0054,Old Town
+P-0055,Old Town
+P-0056,Outside the city
+P-0057,Outside the city
+P-0058,Old Town
+P-0059,Station quarter
+P-0060,Old Town
+P-0061,Outside the city
+P-0062,Harbour
+P-0063,Old Town
+P-0064,Station quarter
+P-0065,Outside the city
+P-0066,Outside the city
+P-0067,Old Town
+P-0068,Old Town
+P-0069,Old Town
+P-0070,Outside the city
+P-0071,Station quarter
+P-0072,Station quarter
+P-0073,Harbour
+P-0074,Old Town
+P-0075,Station quarter
+P-0076,Old Town
+P-0077,Old Town
+P-0078,Old Town
+P-0079,Old Town
+P-0080,Harbour
+P-0081,Outside the city
+P-0082,Station quarter
+P-0083,Station quarter
+P-0084,Harbour
+P-0085,Old Town
+P-0086,Station quarter
+P-0087,Station quarter
+P-0088,Station quarter
+P-0089,Harbour
+P-0090,Outside the city
+P-0091,Outside the city
+P-0092,Outside the city
+P-0093,Outside the city
+P-0094,Old Town
+P-0095,Station quarter
+P-0096,Outside the city
+P-0097,Harbour
+P-0098,Station quarter
+P-0099,Outside the city
+P-0100,Station quarter
+P-0101,Station quarter
+P-0102,Station quarter
+P-0103,Old Town
+P-0104,Outside the city
+P-0105,Station quarter
+P-0106,Old Town
+P-0107,Outside the city
+P-0108,Harbour
+P-0109,Old Town
+P-0110,Station quarter
+P-0111,Outside the city
+P-0112,Station quarter
+P-0113,Station quarter
+P-0114,Station quarter
+P-0115,Outside the city
+P-0116,Old Town
+P-0117,Old Town
+P-0118,Old Town
+P-0119,Station quarter
+P-0120,Station quarter
+P-0121,Outside the city
+P-0122,Station quarter
+P-0123,Station quarter
+P-0124,Harbour
+P-0125,Station quarter
+P-0126,Harbour
+P-0127,Station quarter
+P-0128,Station quarter
+P-0129,Station quarter
+P-0130,Station quarter
+P-0131,Outside the city
+P-0132,Old Town
+P-0133,Old Town
+P-0134,Harbour
+P-0135,Station quarter
+P-0136,Harbour
+P-0137,Station quarter
+P-0138,Harbour
+P-0139,Station quarter
+P-0140,Harbour
+P-0141,Outside the city
+P-0142,Old Town
+P-0143,Old Town
+P-0144,Station quarter
+P-0145,Station quarter
+P-0146,Harbour
+P-0147,Outside the city
+P-0148,Harbour
+P-0149,Old Town
+P-0150,Station quarter
+P-0151,Harbour
+P-0152,Outside the city
+P-0153,Station quarter
+P-0154,Harbour
+P-0155,Old Town
+P-0156,Old Town
+P-0157,Harbour
+P-0158,Station quarter
+P-0159,Harbour
+P-0160,Station quarter
+P-0161,Station quarter
+P-0162,Old Town
+P-0163,Station quarter
+P-0164,Harbour
+P-0165,Outside the city
+P-0166,Station quarter
+P-0167,Station quarter
+P-0168,Outside the city
+P-0169,Station quarter
+P-0170,Outside the city
+P-0171,Station quarter
+P-0172,Outside the city
+P-0173,Outside the city
+P-0174,Old Town
+P-0175,Outside the city
+P-0176,Harbour
+P-0177,Harbour
+P-0178,Old Town
+P-0179,Outside the city
+P-0180,Outside the city
+P-0181,Harbour
+P-0182,Old Town
+P-0183,Outside the city
+P-0184,Station quarter
+P-0185,Station quarter
+P-0186,Harbour
+P-0187,Old Town
+P-0188,Station quarter
+P-0189,Old Town
+P-0190,Harbour
+P-0191,Old Town
+P-0192,Old Town
+P-0193,Harbour
+P-0194,Outside the city
+P-0195,Old Town
+P-0196,Old Town
+P-0197,Outside the city
+P-0198,Old Town
+P-0199,Harbour
+P-0200,Station quarter
+P-0201,Harbour
+P-0202,Old Town
+P-0203,Outside the city
+P-0204,Old Town
+P-0205,Old Town
+P-0206,Station quarter
+P-0207,Harbour
+P-0208,Station quarter
+P-0209,Outside the city
+P-0210,Old Town
+P-0211,Station quarter
+P-0212,Harbour
+P-0213,Harbour
+P-0214,Old Town
+P-0215,Old Town
+P-0216,Harbour
+P-0217,Harbour
+P-0218,Station quarter
+P-0219,Harbour
+P-0220,Old Town
+P-0221,Outside the city
+P-0222,Outside the city
+P-0223,Old Town
+P-0224,Station quarter
+P-0225,Harbour
+P-0226,Station quarter
+P-0227,Outside the city
+P-0228,Old Town
+P-0229,Outside the city
+P-0230,Station quarter
+P-0231,Old Town
+P-0232,Old Town
+P-0233,Harbour
+P-0234,Old Town
+P-0235,Old Town
+P-0236,Old Town
+P-0237,Old Town
+P-0238,Outside the city
+P-0239,Old Town
+P-0240,Old Town
+P-0241,Outside the city
+P-0242,Station quarter
+P-0243,Harbour
+P-0244,Station quarter
+P-0245,Old Town
+P-0246,Station quarter
+P-0247,Outside the city
+P-0248,Outside the city
+P-0249,Station quarter
+P-0250,Station quarter
+P-0251,Station quarter
+P-0252,Harbour
+P-0253,Station quarter
+P-0254,Outside the city
+P-0255,Old Town
+P-0256,Harbour
+P-0257,Old Town
+P-0258,Outside the city
+P-0259,Old Town
+P-0260,Harbour
+P-0261,Old Town
+P-0262,Station quarter
+P-0263,Outside the city
+P-0264,Outside the city
+P-0265,Old Town
+P-0266,Outside the city
+P-0267,Old Town
+P-0268,Station quarter
+P-0269,Outside the city
+P-0270,Station quarter
+P-0271,Outside the city
+P-0272,Outside the city
+P-0273,Outside the city
+P-0274,Old Town
+P-0275,Harbour
+P-0276,Harbour
+P-0277,Station quarter
+P-0278,Old Town
+P-0279,Outside the city
+P-0280,Harbour
+P-0281,Outside the city
+P-0282,Harbour
+P-0283,Old Town
+P-0284,Station quarter
+P-0285,Station quarter
+P-0286,Station quarter
+P-0287,Old Town
+P-0288,Outside the city
+P-0289,Old Town
+P-0290,Outside the city
+P-0291,Old Town
+P-0292,Station quarter
+P-0293,Old Town
+P-0294,Old Town
+P-0295,Outside the city
+P-0296,Harbour
+P-0297,Harbour
+P-0298,Outside the city
+P-0299,Old Town
+P-0300,Old Town
+P-0301,Old Town
+P-0302,Outside the city
+P-0303,Harbour
+P-0304,Old Town
+P-0305,Station quarter
+P-0306,Old Town
+P-0307,Old Town
+P-0308,Old Town
+P-0309,Outside the city
+P-0310,Station quarter
+P-0311,Station quarter
+P-0312,Old Town
+P-0313,Old Town
+P-0314,Harbour
+P-0315,Old Town
+P-0316,Old Town
+P-0317,Old Town
+P-0318,Station quarter
+P-0319,Harbour
+P-0320,Old Town
+P-0321,Harbour
+P-0322,Harbour
+P-0323,Harbour
+P-0324,Outside the city
+P-0325,Outside the city
+P-0326,Station quarter
+P-0327,Station quarter
+P-0328,Outside the city
+P-0329,Station quarter
+P-0330,Outside the city
+P-0331,Old Town
+P-0332,Outside the city
+P-0333,Harbour
+P-0334,Outside the city
+P-0335,Harbour
+P-0336,Outside the city
+P-0337,Outside the city
+P-0338,Harbour
+P-0339,Outside the city
+P-0340,Harbour
+P-0341,Harbour
+P-0342,Old Town
+P-0343,Outside the city
+P-0344,Outside the city
+P-0345,Outside the city
+P-0346,Harbour
+P-0347,Harbour
+P-0348,Station quarter
+P-0349,Harbour
+P-0350,Harbour
+P-0351,Station quarter
+P-0352,Harbour
+P-0353,Station quarter
+P-0354,Outside the city
+P-0355,Station quarter
+P-0356,Harbour
+P-0357,Station quarter
+P-0358,Old Town
+P-0359,Station quarter
+P-0360,Outside the city
+P-0361,Outside the city
+P-0362,Harbour
+P-0363,Harbour
+P-0364,Station quarter
+P-0365,Harbour
+P-0366,Station quarter
+P-0367,Outside the city
+P-0368,Harbour
+P-0369,Outside the city
+P-0370,Outside the city
+P-0371,Harbour
+P-0372,Outside the city
+P-0373,Old Town
+P-0374,Outside the city
+P-0375,Old Town
+P-0376,Outside the city
+P-0377,Old Town
+P-0378,Outside the city
+P-0379,Harbour
+P-0380,Harbour
+P-0381,Old Town
+P-0382,Harbour
+P-0383,Station quarter
+P-0384,Harbour
+P-0385,Harbour
+P-0386,Station quarter
+P-0387,Harbour
+P-0388,Harbour
+P-0389,Old Town
+P-0390,Station quarter
+P-0391,Harbour
+P-0392,Old Town
+P-0393,Station quarter
+P-0394,Harbour
+P-0395,Outside the city
+P-0396,Old Town
+P-0397,Old Town
+P-0398,Old Town
+P-0399,Old Town
+P-0400,Station quarter
+P-0401,Station quarter
+P-0402,Old Town
+P-0403,Station quarter
+P-0404,Outside the city
+P-0405,Station quarter
+P-0406,Old Town
+P-0407,Old Town
+P-0408,Station quarter
+P-0409,Station quarter
+P-0410,Outside the city
+P-0411,Outside the city
+P-0412,Outside the city
+P-0413,Old Town
+P-0414,Harbour
+P-0415,Outside the city
+P-0416,Outside the city
+P-0417,Harbour
+P-0418,Station quarter
+P-0419,Old Town
+P-0420,Station quarter
+P-0421,Old Town
+P-0422,Outside the city
+P-0423,Old Town
+P-0424,Outside the city
+P-0425,Station quarter
+P-0426,Old Town
+P-0427,Station quarter
+P-0428,Station quarter
+P-0429,Outside the city
+P-0430,Station quarter
+P-0431,Station quarter
+P-0432,Old Town
+P-0433,Station quarter
+P-0434,Old Town
+P-0435,Outside the city
+P-0436,Station quarter
+P-0437,Old Town
+P-0438,Station quarter
+P-0439,Harbour
+P-0440,Harbour
+P-0441,Harbour
+P-0442,Station quarter
+P-0443,Outside the city
+P-0444,Old Town
+P-0445,Old Town
+P-0446,Harbour
+P-0447,Station quarter
+P-0448,Outside the city
+P-0449,Station quarter
+P-0450,Harbour
+P-0451,Outside the city
+P-0452,Outside the city
+P-0453,Station quarter
+P-0454,Harbour
+P-0455,Old Town
+P-0456,Old Town
+P-0457,Harbour
+P-0458,Outside the city
+P-0459,Station quarter
+P-0460,Old Town
+P-0461,Station quarter
+P-0462,Station quarter
+P-0463,Outside the city
+P-0464,Old Town
+P-0465,Harbour
+P-0466,Old Town
+P-0467,Outside the city
+P-0468,Station quarter
+P-0469,Harbour
+P-0470,Station quarter
+P-0471,Station quarter
+P-0472,Outside the city
+P-0473,Outside the city
+P-0474,Old Town
+P-0475,Station quarter
+P-0476,Outside the city
+P-0477,Old Town
+P-0478,Harbour
+P-0479,Station quarter
+P-0480,Old Town
+P-0481,Old Town
+P-0482,Old Town
+P-0483,Harbour
+P-0484,Harbour
+P-0485,Outside the city
+P-0486,Outside the city
+P-0487,Harbour
+P-0488,Harbour
+P-0489,Outside the city
+P-0490,Harbour
+P-0491,Harbour
+P-0492,Harbour
+P-0493,Harbour
+P-0494,Station quarter
+P-0495,Station quarter
+P-0496,Station quarter
+P-0497,Old Town
+P-0498,Outside the city
+P-0499,Outside the city
+P-0500,Outside the city
+P-0501,Station quarter
+P-0502,Station quarter
+P-0503,Outside the city
+P-0504,Station quarter
+P-0505,Outside the city
+P-0506,Old Town
+P-0507,Harbour
+P-0508,Old Town
+P-0509,Old Town
+P-0510,Harbour
+P-0511,Outside the city
+P-0512,Harbour
+P-0513,Outside the city
+P-0514,Harbour
+P-0515,Harbour
+P-0516,Harbour
+P-0517,Old Town
+P-0518,Outside the city
+P-0519,Old Town
+P-0520,Station quarter
+P-0521,Harbour
+P-0522,Harbour
+P-0523,Outside the city
+P-0524,Old Town
+P-0525,Old Town
+P-0526,Old Town
+P-0527,Station quarter
+P-0528,Harbour
+P-0529,Old Town
+P-0530,Outside the city
+P-0531,Old Town
+P-0532,Station quarter
+P-0533,Station quarter
+P-0534,Station quarter
+P-0535,Station quarter
+P-0536,Harbour
+P-0537,Old Town
+P-0538,Old Town
+P-0539,Old Town
+P-0540,Station quarter
+P-0541,Harbour
+P-0542,Old Town
+P-0543,Harbour
+P-0544,Outside the city
+P-0545,Harbour
+P-0546,Outside the city
+P-0547,Station quarter
+P-0548,Old Town
+P-0549,Old Town
+P-0550,Outside the city
+P-0551,Old Town
+P-0552,Harbour
+P-0553,Harbour
+P-0554,Outside the city
+P-0555,Outside the city
+P-0556,Outside the city
+P-0557,Old Town
+P-0558,Outside the city
+P-0559,Harbour
+P-0560,Outside the city
+P-0561,Station quarter
+P-0562,Old Town
+P-0563,Outside the city
+P-0564,Outside the city
+P-0565,Outside the city
+P-0566,Outside the city
+P-0567,Harbour
+P-0568,Outside the city
+P-0569,Old Town
+P-0570,Station quarter
+P-0571,Station quarter
+P-0572,Station quarter
+P-0573,Outside the city
+P-0574,Station quarter
+P-0575,Outside the city
+P-0576,Harbour
+P-0577,Old Town
+P-0578,Harbour
+P-0579,Station quarter
+P-0580,Station quarter
+P-0581,Harbour
+P-0582,Outside the city
+P-0583,Harbour
+P-0584,Harbour
+P-0585,Harbour
+P-0586,Old Town
+P-0587,Harbour
+P-0588,Outside the city
+P-0589,Harbour
+P-0590,Old Town
+P-0591,Harbour
+P-0592,Old Town
+P-0593,Harbour
+P-0594,Outside the city
+P-0595,Outside the city
+P-0596,Harbour
+P-0597,Old Town
+P-0598,Old Town
+P-0599,Outside the city
+P-0600,Outside the city

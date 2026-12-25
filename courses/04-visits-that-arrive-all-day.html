@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. How Kinesis shares out events, why some records fail quietly, why others arrive twice, how to read a morning again, and which AWS service fits. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Visits that arrive all day - learn aws data engineer with phoebe">
+<meta property="og:description" content="Session 4 of 6. How Kinesis shares out events, why some records fail quietly, why others arrive twice, how to read a morning again, and which AWS service fits. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/courses/04-visits-that-arrive-all-day.html">
+<!-- social:end -->
+<title>Session 4 · Visits that arrive all day - learn aws data engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-data-engineer-with-phoebe</a> / Session 4 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Data Engineer with Phoebe · Session 4 of 6</div>
+<h1>Visits that arrive <span class="accent">all day</span></h1>
+<p class="sub">A screen says 19, and there are 16 people. This session shows how events get lost or arrive twice on their way through AWS, and how to build something that is still right.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Key, repeat, choose</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Reception wants a screen that shows how many people are waiting in each clinic, right now. A student built a first version: one more when somebody arrives, one less when somebody is called. At eleven it says 19 people wait at Mill Lane. There are 16 chairs with people on them.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A screen that is right, even if events fail, arrive twice or arrive late. And a simple rule for choosing the AWS service.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers shards and keys</span><h2>The key decides who gets the work</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Amazon Kinesis Data Streams keeps events in <strong>shards</strong>. You give each event a key. Kinesis calculates a number from the key, and the number chooses the shard. You have seen this idea in sessions 2 and 3.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Events for each of four shards, from the drill. With the clinic as key, the shards get 147, 284, 0 and 0 events. With the visit as key, they get 104, 93, 89 and 145.">
+<defs><filter id="gaSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="gaAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.gaH{font:800 13px Inter,sans-serif;fill:#1B2038}.gaS{font:400 12px Inter,sans-serif;fill:#1B2038}.gaA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#gaSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="110" y="66" width="129" height="30" rx="10" fill="#C3CCEA"/><rect x="110" y="114" width="250" height="30" rx="10" fill="#86DDB8"/><rect x="110" y="162" width="6" height="30" rx="10" fill="#C3CCEA"/><rect x="110" y="210" width="6" height="30" rx="10" fill="#C3CCEA"/><rect x="550" y="66" width="92" height="30" rx="10" fill="#C3CCEA"/><rect x="550" y="114" width="82" height="30" rx="10" fill="#C3CCEA"/><rect x="550" y="162" width="78" height="30" rx="10" fill="#C3CCEA"/><rect x="550" y="210" width="128" height="30" rx="10" fill="#86DDB8"/></g>
+<text class="gaA" x="30" y="40">KEY: CLINIC</text><text class="gaA" x="470" y="40">KEY: VISIT</text><text class="gaS" x="30" y="86">Shard 1</text><text class="gaH" x="249" y="86">147</text><text class="gaS" x="30" y="134">Shard 2</text><text class="gaH" x="370" y="134">284</text><text class="gaS" x="30" y="182">Shard 3</text><text class="gaH" x="126" y="182">0</text><text class="gaS" x="30" y="230">Shard 4</text><text class="gaH" x="126" y="230">0</text><text class="gaS" x="470" y="86">Shard 1</text><text class="gaH" x="652" y="86">104</text><text class="gaS" x="470" y="134">Shard 2</text><text class="gaH" x="642" y="134">93</text><text class="gaS" x="470" y="182">Shard 3</text><text class="gaH" x="638" y="182">89</text><text class="gaS" x="470" y="230">Shard 4</text><text class="gaH" x="688" y="230">145</text><text class="gaS" x="30" y="274">Four clinics, two shards</text><text class="gaS" x="470" y="274">The three events of one visit stay together</text></svg><figcaption>🔍 Click to zoom - 431 events from the drill. The key decides which shard gets the work</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>How to choose a key<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Two wishes, and you need both:</p><table class="clean"><tr><th>Wish</th><th>Because</th></tr><tr><td><strong>Things that belong together have the same key</strong></td><td>Order is kept only inside one shard. &quot;Arrived&quot; and &quot;left&quot; of one visit must not overtake each other</td></tr><tr><td><strong>There are many different keys</strong></td><td>Four clinics can never fill more than four shards</td></tr></table><p>The visit number does both. The clinic does only the first one.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>How many shards?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>One shard takes 1 MB or 1,000 records each second. It gives out 2 MB each second, and all normal readers share that. With enhanced fan-out, each reader gets its own 2 MB.</p><p>With on-demand mode, AWS changes the number of shards for you. But it cannot split a single busy key, so the key still matters.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers failed, double and late events</span><h2>Quiet failures</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">You send 25 events in one call, and the call succeeds. But 8 of them were refused, because a shard was full. There is no error. There is only a number in the answer.</p>
+<div class="prompt-box good"><span class="label">★ Read the answer, every time</span>answer = kinesis.put_records(StreamName="visits", Records=batch)
+if answer["FailedRecordCount"]:
+    batch = [record for record, result in zip(batch, answer["Records"])
+             if "ErrorCode" in result]   # send only these again</div>
+<details class="card" open><summary><span class="mode live">Live</span>Why events arrive twice<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Sometimes the call works, but the answer gets lost. You cannot know, so you send it again. Now the event is there twice. The reader can also stop in the middle and start again a little earlier.</p><p>AWS says that your program must expect this. So do not count &quot;one more, one less&quot;. Keep the last known state of each visit, with a number, and ignore older numbers. This is the rule from session 1.</p></div></details>
+<figure class="zoomable"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reception sends events to a stream. The stream keeps them for a day. A program reads them and changes the screen. If the program had a mistake, repair it, go back to eight o'clock and read the same events again.">
+<defs><filter id="gbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="15" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="gbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.gbH{font:800 13px Inter,sans-serif;fill:#1B2038}.gbS{font:400 12px Inter,sans-serif;fill:#1B2038}.gbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#gbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="100" width="150" height="64" rx="10" fill="#C3CCEA"/><rect x="250" y="100" width="340" height="64" rx="10" fill="#FFFFFF"/><rect x="670" y="60" width="180" height="56" rx="10" fill="#86DDB8"/><rect x="670" y="150" width="180" height="56" rx="10" fill="#FFFFFF"/><path d="M284 100 L284 164"/><path d="M318 100 L318 164"/><path d="M352 100 L352 164"/><path d="M386 100 L386 164"/><path d="M420 100 L420 164"/><path d="M454 100 L454 164"/><path d="M488 100 L488 164"/><path d="M522 100 L522 164"/><path d="M556 100 L556 164"/><path d="M184 132 L245 132" marker-end="url(#gbAr)"/><path d="M594 122 L665 92" marker-end="url(#gbAr)"/><path d="M594 142 L665 174" marker-end="url(#gbAr)"/><path d="M670 200 C560 262 330 262 268 172" marker-end="url(#gbAr)" stroke-dasharray="7 6"/></g>
+<text class="gbH" x="46" y="128">Reception</text><text class="gbS" x="46" y="148">sends events</text><text class="gbA" x="250" y="86">STREAM: KEEPS 24 HOURS, UP TO 365 DAYS</text><text class="gbH" x="686" y="86">Screen</text><text class="gbS" x="686" y="104">reads all day</text><text class="gbH" x="686" y="176">Repaired program</text><text class="gbS" x="686" y="194">starts again at 8:00</text><text class="gbS" x="30" y="284">Reading does not remove anything. Each reader has its own place in the stream.</text></svg><figcaption>🔍 Click to zoom - the stream keeps the events, so a mistake in the program is not the end</figcaption></figure>
+<details class="card"><summary><span class="mode live">Live</span>Read the morning again<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>You find a mistake at eleven. Repair the program, and let it start from the beginning of the stream (<code>TRIM_HORIZON</code>) or from a time (<code>AT_TIMESTAMP</code>). Start early enough. In the drill, a reader that starts at 10:30 misses everybody who came earlier and is still waiting.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>One bad event can stop a shard<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>If AWS Lambda reads the stream and your function fails, Lambda tries the same events again, and the shard waits. By default, it tries until the events are too old.</p><p>So set a limit for the number of tries, let Lambda cut the batch in two to find the bad event, and send that one to another place, where you can look at it. Set an alarm on <code>IteratorAge</code>. It tells you how old the events are when you read them.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers choosing the service</span><h2>Five wishes, five answers</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">AWS has several services with &quot;stream&quot; in the description. Do not start with the service. Ask who reads the events, how fast, and what happens after a mistake.</p>
+<p><strong>Try it.</strong> Somebody at the clinics loves Kafka and wants it for everything. Find a better answer for each wish.</p>
+<div class="lp-box" id="pick-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Ask before you build a stream<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>&quot;Real time&quot; can mean two seconds or two hours. Ask: &quot;What will you do differently if you know it five minutes earlier?&quot; If there is no answer, a file each night is cheaper, and it is easier to repair.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Small print for Firehose<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Firehose collects events until it has enough megabytes, or until some time has passed. For S3, the usual setting is 5 MB or 300 seconds. If S3 cannot be reached and you send to Firehose directly, it keeps trying for up to 24 hours. After that, the data is lost. For many destinations, an event can arrive twice.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Go deeper<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p><a href="https://phoebefu6.github.io/learn-streaming-data-with-phoebe/">Streaming Data ↗</a> explains windows, late events and state in six sessions. An older AWS service, Kinesis Data Analytics for SQL, was closed in January 2026. If a book or a practice question mentions it, think of Managed Service for Apache Flink.</p></div></details></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>A waiting-room screen that is right</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get 431 events of one morning, and an imitation of Kinesis that refuses records and sometimes loses its answer. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="4" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>starter/session-04/events.csv</code>. Then read the class <code>Stream</code> in <code>drill.py</code>. In which two ways can a call go wrong?</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-04
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>send</code> is the hardest. Draw the two lists next to each other: what you sent, and what came back.</p><div class="prompt-box good"><span class="label">★ The five functions</span>shard_for(key, shards)          as Kinesis does it, with MD5
+shards_needed(per_second, kib)  whichever limit comes first
+busiest(keys, shards)           part of the work on one shard
+send(records, put, tries)       again, but only what failed
+board(events)                   who is waiting now</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. How many events would you lose without your <code>send</code>? What is wrong in the last column?</p><div class="prompt-box good"><span class="label">★ What you should see</span>431 events. Busiest of 4 shards:
+  partition key clinic    66% of all records
+  partition key visit     34% of all records
+
+sent once, no check: 397 of 431 events arrive
+with your send:      530 arrive, 99 of them twice, 0 lost
+
+waiting at 11:00    really  count + and -  your board  read from 10:30
+Harbour Street           3              6           3                2
+Mill Lane               16             19          16               10
+Orchard Road             6              8           6                5
+Station View             8              9           8                6</div></div><div class="step"><p><strong>Explain it to reception (3 min).</strong> Out loud: why did the old screen show 19, and why can they trust the new one? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "The old screen counted one more and one less. When a message got lost, it was sent again, and then the same person was counted twice. By eleven it showed 19 people at Mill Lane, and there were 16. The new screen does not count messages. It remembers the last thing that happened to each visit. If a message comes twice, nothing changes. If we ever find a mistake, we can play the whole morning again."</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def shard_for(key: str, shards: int) -&gt; int:
+    """The shard for a partition key, as Kinesis does it when all shards have the same size.
+
+    The MD5 hash of the key is a number from 0 to 2**128 - 1. Cut that range into `shards` equal parts.
+    Hint: int(hashlib.md5(key.encode()).hexdigest(), 16)
+    """
+    return int(hashlib.md5(key.encode()).hexdigest(), 16) * shards // 2**128
+
+
+def shards_needed(records_per_second: float, kib_each: float) -&gt; int:
+    """One shard takes 1,000 records and 1,024 KiB each second. Whichever limit you reach first decides. At least 1."""
+    return max(1, math.ceil(max(records_per_second / 1000, records_per_second * kib_each / 1024)))
+
+
+def busiest(keys: list[str], shards: int) -&gt; float:
+    """The part of all records that goes to the busiest shard. 0.25 is perfect for four shards."""
+    counts = [0] * shards
+    for key in keys:
+        counts[shard_for(key, shards)] += 1
+    return max(counts) / len(keys)
+
+
+def send(records: list[dict], put, tries: int = 10) -&gt; list[dict]:
+    """Send all records with put(records). Return the ones that still failed after the last try, or [].
+
+    Send again only what failed: an answer with an ErrorCode, in the same place as its record.
+    After a TimeoutError you know nothing, so send all of that call again.
+    """
+    for _ in range(tries):
+        if not records:
+            break
+        try:
+            answers = put(records)["Records"]
+        except TimeoutError:
+            continue
+        records = [r for r, a in zip(records, answers) if "ErrorCode" in a]
+    return records
+
+
+def board(events: list[dict]) -&gt; dict:
+    """{clinic: people waiting now}. A visit is waiting if its event with the highest number is "arrived".
+
+    Events can be there twice, and in the wrong order. Leave out clinics where nobody waits.
+    """
+    last = {}
+    for event in events:
+        if event["visit"] not in last or event["number"] &gt; last[event["visit"]]["number"]:
+            last[event["visit"]] = event
+    out = {}
+    for event in last.values():
+        if event["what"] == "arrived":
+            out[event["clinic"]] = out.get(event["clinic"], 0) + 1
+    return out</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: the average wait<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>Show the average time between &quot;arrived&quot; and &quot;called&quot; in the last 15 minutes. Use the time when it happened, not the time when you read it. Then let one event arrive ten minutes late. Is your number still right? How long would you wait for late events before you show a number?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 5</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Ask it to send 1,000 records to Kinesis. Does it look at <code>FailedRecordCount</code>?</li><li><strong>Find one &quot;real time&quot; wish at work.</strong> Ask what people would do with the answer five minutes earlier.</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 4 in your passport.</p><div class="quiz-q" data-answer="3"><p class="qtext">1 · You call PutRecords with 500 records. The call gives no error. Are all 500 in the stream?</p><button class="qopt" type="button">A · Yes, one call is all or nothing</button><button class="qopt" type="button">B · Yes, but perhaps in another order</button><button class="qopt" type="button">C · No, Kinesis takes only 100 at once</button><button class="qopt" type="button">D · Perhaps not: look at FailedRecordCount</button><p class="qwhy">Each record can fail by itself, for example because its shard is full. The answer has one line for each record, in the same order.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">2 · You use the clinic as key, and have 4 clinics and 10 shards. What happens?</p><button class="qopt" type="button">A · All shards get the same</button><button class="qopt" type="button">B · At least 6 shards get nothing</button><button class="qopt" type="button">C · Kinesis chooses a better key</button><button class="qopt" type="button">D · Events of one clinic are mixed up</button><p class="qwhy">The same key always goes to the same shard. Four keys can use four shards at most. More shards cost more, and do not help.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">3 · Events should be in S3 as Parquet, five minutes late is fine, and nobody wants to run a program. What fits?</p><button class="qopt" type="button">A · Amazon MSK</button><button class="qopt" type="button">B · Managed Service for Apache Flink</button><button class="qopt" type="button">C · Amazon Data Firehose</button><button class="qopt" type="button">D · Kinesis Data Streams with Lambda</button><p class="qwhy">Firehose collects events, changes the format and writes to S3. There is no program that you have to look after.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon Kinesis Data Streams Developer Guide and API reference</span><span class="note">Limits, keys, PutRecords, double records, starting points; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Lambda Developer Guide: Kinesis</span><span class="note">What happens after an error, limits for tries, cutting a batch in two</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon Data Firehose Developer Guide</span><span class="note">Collecting, formats, delivery and tries</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Amazon MSK and Managed Service for Apache Flink</span><span class="note">Named with one typical use each. Not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The stream in the drill is an imitation and has much smaller limits</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 4 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Key</b><span>Belongs together, and many different values.</span></div><div class="cheat-item"><b>PutRecords</b><span>Look at FailedRecordCount every time.</span></div><div class="cheat-item"><b>Twice is normal</b><span>Remember the state. Do not count messages.</span></div><div class="cheat-item"><b>Read again</b><span>From the start, or from a time early enough.</span></div><div class="cheat-item"><b>Firehose</b><span>To S3, no program, minutes late.</span></div><div class="cheat-item"><b>&quot;Real time&quot;?</b><span>Ask what they will do with it.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Stop the bad load. Data now arrives at night and all day. On Monday, a clinic renames one column. Every job is green, and the report says that the clinics earned nothing.</p></div>
+<footer class="pagefoot"><span>Session 4 of 6 · learn-aws-data-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="03-reports-before-the-coffee.html">← Prev: Reports before the coffee is ready</a> &nbsp;·&nbsp; <a href="05-stop-the-bad-load.html">Next: Stop the bad load →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

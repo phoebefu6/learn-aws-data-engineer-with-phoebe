@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Practice lab for a slow Spark job and a check before the load. All data is invented. Delete the stack when you finish.
+
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "brackenhall-night-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      LifecycleConfiguration:   # if you forget the last step, the files still go away
+        Rules: [{ Id: practice-files, Status: Enabled, ExpirationInDays: 7 }]
+
+  JobRole:                      # what the two jobs may do: this bucket, and their own logs
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: glue.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: night-jobs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Bucket.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${Bucket.Arn}/*"
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws-glue/*"
+
+  NightReport:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: brackenhall-night-report
+      Role: !GetAtt JobRole.Arn
+      GlueVersion: "5.1"
+      WorkerType: G.1X          # 1 DPU: 4 vCPU and 16 GB
+      NumberOfWorkers: 3        # one is the driver, so two do the work
+      Timeout: 20               # minutes. After that, AWS stops the run, and the bill
+      MaxRetries: 0
+      Command: { Name: glueetl, PythonVersion: "3", ScriptLocation: !Sub "s3://${Bucket}/jobs/night_report.py" }
+      DefaultArguments:
+        --bucket: !Ref Bucket
+        --plan: plain
+        --enable-spark-ui: "true"
+        --spark-event-logs-path: !Sub "s3://${Bucket}/spark-logs/"
+
+  LoadDay:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: brackenhall-load-day
+      Role: !GetAtt JobRole.Arn
+      GlueVersion: "5.1"
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      Timeout: 10
+      MaxRetries: 0
+      Command: { Name: glueetl, PythonVersion: "3", ScriptLocation: !Sub "s3://${Bucket}/jobs/load_day.py" }
+      DefaultArguments:
+        --bucket: !Ref Bucket
+
+  Database:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput: { Name: brackenhall_night }
+
+  Reports:                      # one folder for each plan. Athena finds the folders from the list below
+    Type: AWS::Glue::Table
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseName: !Ref Database
+      TableInput:
+        Name: reports
+        TableType: EXTERNAL_TABLE
+        PartitionKeys: [{ Name: plan, Type: string }]
+        Parameters: { classification: parquet, projection.enabled: "true", projection.plan.type: enum, projection.plan.values: "plain,spark,split" }
+        StorageDescriptor:
+          Location: !Sub "s3://${Bucket}/reports/"
+          InputFormat: org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat
+          OutputFormat: org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat
+          SerdeInfo: { SerializationLibrary: org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe }
+          Columns: [{ Name: area, Type: string }, { Name: visits, Type: bigint }, { Name: fees, Type: bigint }]
+
+  Visits:                       # one folder for each day
+    Type: AWS::Glue::Table
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseName: !Ref Database
+      TableInput:
+        Name: visits
+        TableType: EXTERNAL_TABLE
+        PartitionKeys: [{ Name: day, Type: string }]
+        Parameters: { classification: parquet, projection.enabled: "true", projection.day.type: date, projection.day.format: yyyy-MM-dd, projection.day.range: "2027-01-18,2027-01-31" }
+        StorageDescriptor:
+          Location: !Sub "s3://${Bucket}/visits/"
+          InputFormat: org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat
+          OutputFormat: org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat
+          SerdeInfo: { SerializationLibrary: org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe }
+          Columns: [{ Name: visit, Type: string }, { Name: patient, Type: string }, { Name: clinic, Type: string }, { Name: status, Type: string }, { Name: fee, Type: int }]
+
+  Workgroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: brackenhall-night
+      RecursiveDeleteOption: true
+      WorkGroupConfiguration:
+        EnforceWorkGroupConfiguration: true
+        BytesScannedCutoffPerQuery: 100000000   # a query that reads more than 100 MB is stopped
+        ResultConfiguration: { OutputLocation: !Sub "s3://${Bucket}/answers/" }
+
+Outputs:
+  Bucket: { Value: !Ref Bucket }

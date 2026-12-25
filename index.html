@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six sessions and one AWS lab: move ten years of data while people work, make slow jobs fast, stop bad files, and decide who may see what. Practice for the AWS Data Engineer exam. Free, by Phoebe Fu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn AWS Data Engineer with Phoebe">
+<meta property="og:description" content="Six sessions and one AWS lab: move ten years of data while people work, make slow jobs fast, stop bad files, and decide who may see what. Practice for the AWS Data Engineer exam. Free, by Phoebe Fu.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- social:end -->
+<title>Learn AWS Data Engineer with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg,#fff,var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+
+  .not-this { border: 1px solid var(--hairline); border-left: 4px solid var(--amber); border-radius: var(--radius); background: #fff; padding: 1.1rem 1.3rem; margin-top: 1.2rem; }
+  .not-this h3 { font-size: .95rem; font-weight: 800; margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">Learn with Phoebe · Data engineering on AWS</div>
+<h1>Learn <span class="accent">AWS Data Engineer</span> with Phoebe</h1>
+<p class="sub">The job finished. But are the numbers right, and why did it take four hours? With a small file, everything works. Practise what happens when the data is large, late, uneven or wrong.</p>
+<div class="stats-row"><div class="stat"><b data-count="6">6</b><span>sessions</span></div><div class="stat"><b data-count="6">6</b><span>Python drills</span></div><div class="stat"><b data-count="1">1</b><span>AWS lab</span></div><div class="stat"><b data-count="60">60</b><span>minute live build</span></div></div>
+</div></header>
+<main class="wrap">
+<section class="section"><div class="paths" style="margin-top:0"><h2>The six sessions 🎯</h2>
+<p class="plede"><strong>Brackenhall Clinics</strong>, a constructed group of four clinics, wants ten years of visits in one place for its reports. The clinics stay open while you work. Each session takes 45 minutes: 15 of ideas, a 25-minute drill and a short quiz. The last drill takes an hour. You need basic Python and a little SQL. You need an AWS account only for the lab.</p></div>
+<div class="course-grid">
+<a class="course-card" href="courses/01-move-it-while-they-work.html" style="--diff:#FBBF24"><span class="cicon">🚚</span><span class="cnum">Session 1 · core</span><h3>Move it while they work</h3><p>Copy a database while people use it, apply changes that arrive late or twice, and prove that both sides match.</p><p><strong>Drill:</strong> Apply a day of changes, and find 33 hidden mistakes.</p><span class="meta"><span class="pill amber">▶ Start here</span></span></a>
+<a class="course-card" href="courses/02-one-worker-does-all-the-work.html" style="--diff:#FB923C"><span class="cicon">⚖️</span><span class="cnum">Session 2 · stretch</span><h3>One worker does all the work</h3><p>Find the group that blocks a Spark job, split it, and prove that the report did not change.</p><p><strong>Drill:</strong> From four hours to about 70 minutes, with the same workers.</p></a>
+<a class="course-card" href="courses/03-reports-before-the-coffee.html" style="--diff:#FB923C"><span class="cicon">☕</span><span class="cnum">Session 3 · stretch</span><h3>Reports before the coffee is ready</h3><p>Decide where Amazon Redshift keeps each row, and in which order, so that a report reads less.</p><p><strong>Drill:</strong> Read 1 block instead of 22.</p></a>
+<a class="course-card" href="courses/04-visits-that-arrive-all-day.html" style="--diff:#FB923C"><span class="cicon">📡</span><span class="cnum">Session 4 · stretch</span><h3>Visits that arrive all day</h3><p>Send events that fail, arrive twice or arrive late, and still show the right number on the screen.</p><p><strong>Drill:</strong> A waiting-room screen that you can trust.</p></a>
+<a class="course-card" href="courses/05-stop-the-bad-load.html" style="--diff:#FB923C"><span class="cicon">🚧</span><span class="cnum">Session 5 · stretch</span><h3>Stop the bad load</h3><p>Stop a file with a renamed column, try again only when that helps, and make a job safe to run twice.</p><p><strong>Drill:</strong> Eight nights, four problems, one correct table.</p></a>
+<a class="course-card" href="courses/06-who-may-see-it.html" style="--diff:#F87171"><span class="cicon">🔐</span><span class="cnum">Session 6 · capstone</span><h3>Who may see it, then build it</h3><p>Give each reader just enough, use codes instead of names, and answer who looked at a record.</p><p><strong>Drill:</strong> A 60-minute live build from one paragraph.</p></a>
+<a class="course-card" href="courses/aws-lab.html" style="--diff:#F87171"><span class="cicon">☁️</span><span class="cnum">AWS lab · after session 6</span><h3>Find the slow worker</h3><p>Start a slow Spark job in AWS Glue, find the long bar, repair it, stop a bad file, and correct one record.</p><p><strong>You need:</strong> an AWS account, about 90 minutes and about $1.</p><span class="meta"><span class="pill amber">☁️ real AWS</span></span></a>
+</div>
+<div class="diff-legend"><span><i style="background:#34D399"></i>foundations</span><span><i style="background:#FBBF24"></i>core</span><span><i style="background:#FB923C"></i>stretch</span><span><i style="background:#F87171"></i>capstone</span></div></section>
+<section class="section"><div class="paths"><h2>Choose your path 🗺️</h2><p class="plede">New to this? Go in order. Short of time? Choose the row that fits.</p>
+<div class="path"><b>🧭 The whole way</b><a class="pstep" href="courses/01-move-it-while-they-work.html">1</a><span class="parr">→</span><a class="pstep" href="courses/02-one-worker-does-all-the-work.html">2</a><span class="parr">→</span><a class="pstep" href="courses/03-reports-before-the-coffee.html">3</a><span class="parr">→</span><a class="pstep" href="courses/04-visits-that-arrive-all-day.html">4</a><span class="parr">→</span><a class="pstep" href="courses/05-stop-the-bad-load.html">5</a><span class="parr">→</span><a class="pstep" href="courses/06-who-may-see-it.html">6</a><span style="font-size:.82rem;color:var(--muted)">in order, with the AWS lab at the end</span></div>
+<div class="path"><b>🐢 A job that is too slow</b><a class="pstep" href="courses/02-one-worker-does-all-the-work.html">2</a><span class="parr">→</span><a class="pstep" href="courses/03-reports-before-the-coffee.html">3</a><span style="font-size:.82rem;color:var(--muted)">uneven work first, then the warehouse</span></div>
+<div class="path"><b>🔢 Numbers that nobody trusts</b><a class="pstep" href="courses/01-move-it-while-they-work.html">1</a><span class="parr">→</span><a class="pstep" href="courses/04-visits-that-arrive-all-day.html">4</a><span class="parr">→</span><a class="pstep" href="courses/05-stop-the-bad-load.html">5</a><span style="font-size:.82rem;color:var(--muted)">moving, streaming and checking</span></div>
+<div class="path"><b>🎤 An interview next week</b><a class="pstep" href="courses/02-one-worker-does-all-the-work.html">2</a><span class="parr">→</span><a class="pstep" href="courses/05-stop-the-bad-load.html">5</a><span class="parr">→</span><a class="pstep" href="courses/06-who-may-see-it.html">6</a><span style="font-size:.82rem;color:var(--muted)">one slow job, one bad file, one live build</span></div>
+</div></section>
+<section class="section"><div class="paths" style="margin-top:0"><h2>Your passport 🎫</h2><p class="plede">Answer all three quiz questions in a session to stamp it. Stamps are saved in this browser only.</p></div><div class="pp-strip"></div></section>
+<section class="section"><div class="not-this"><h3>Looking for something else? 🧭</h3><table class="clean">
+<tr><th>If you want to</th><th>Go here</th></tr>
+<tr><td>Build a lake on AWS from the start</td><td><a href="https://phoebefu6.github.io/learn-medallion-lake-aws-with-phoebe/">Medallion Lake on AWS ↗</a></td></tr>
+<tr><td>Understand streams, windows and late events</td><td><a href="https://phoebefu6.github.io/learn-streaming-data-with-phoebe/">Streaming Data ↗</a></td></tr>
+<tr><td>Plan a whole move, with a rehearsal and a way back</td><td><a href="https://phoebefu6.github.io/learn-ship-platform-migration-with-phoebe/">Ship a Platform Migration ↗</a></td></tr>
+<tr><td>Set permissions on tables, step by step</td><td><a href="https://phoebefu6.github.io/learn-lake-formation-athena-with-phoebe/">Lake Formation and Athena ↗</a></td></tr>
+<tr><td>Build small apps from Lambda, queues and tables</td><td><a href="https://phoebefu6.github.io/learn-aws-serverless-with-phoebe/">Serverless and Event-Driven Apps ↗</a></td></tr></table></div></section>
+<section class="section"><div class="paths" style="margin-top:0"><h2>What is real here 🧾</h2></div><table class="clean">
+<tr><th>What</th><th>Status</th></tr>
+<tr><td>AWS facts and prices</td><td><strong>Read on AWS's own pages</strong> on 25 December 2026. They change often</td></tr>
+<tr><td>Brackenhall Clinics</td><td><strong>Constructed</strong> for teaching. No real clinic or patient, and nothing here is medical or legal advice</td></tr>
+<tr><td>The numbers in the drills</td><td><strong>Really computed</strong> from that data. The minutes for each row are invented. Every drill comes with tests and a worked answer</td></tr>
+<tr><td>The AWS lab</td><td><strong>Not run on a real account yet.</strong> The queries and checks were tested on a laptop, without Spark</td></tr>
+<tr><td>The exam (DEA-C01)</td><td><strong>These sessions are not enough to pass.</strong> The exam covers many more services. Use AWS's exam guide and its official practice questions too. This is not a product of AWS</td></tr></table></section>
+<section class="section mm-section"><h2>The knowledge map 🧠</h2><p class="mm-lede">Point at a session to highlight its ideas. Click any box to go there.</p><div class="mm-wrap"><div id="mindmap"></div></div></section>
+<footer class="pagefoot"><span>learn-aws-data-engineer-with-phoebe · by Phoebe Fu</span><span>📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span></footer>
+</main>
+<script>window.MINDMAP_DATA = {"title": "AWS Data\nEngineer", "centerColor": "#27315C", "sessions": [{"label": "Move it while\nthey work", "href": "courses/01-move-it-while-they-work.html", "color": "#FBBF24", "concepts": [{"label": "Copy, then changes", "href": "courses/01-move-it-while-they-work.html#part-1"}, {"label": "Late and twice", "href": "courses/01-move-it-while-they-work.html#part-2"}, {"label": "Same count?", "href": "courses/01-move-it-while-they-work.html#part-3"}]}, {"label": "One worker\ndoes it all", "href": "courses/02-one-worker-does-all-the-work.html", "color": "#FB923C", "concepts": [{"label": "One long bar", "href": "courses/02-one-worker-does-all-the-work.html#part-1"}, {"label": "Cut the group", "href": "courses/02-one-worker-does-all-the-work.html#part-2"}, {"label": "Where to run", "href": "courses/02-one-worker-does-all-the-work.html#part-3"}]}, {"label": "Before the\ncoffee", "href": "courses/03-reports-before-the-coffee.html", "color": "#FB923C", "concepts": [{"label": "Where rows live", "href": "courses/03-reports-before-the-coffee.html#part-1"}, {"label": "Which order", "href": "courses/03-reports-before-the-coffee.html#part-2"}, {"label": "Saved answers", "href": "courses/03-reports-before-the-coffee.html#part-3"}]}, {"label": "All day\nlong", "href": "courses/04-visits-that-arrive-all-day.html", "color": "#FB923C", "concepts": [{"label": "The key decides", "href": "courses/04-visits-that-arrive-all-day.html#part-1"}, {"label": "Quiet failures", "href": "courses/04-visits-that-arrive-all-day.html#part-2"}, {"label": "Which service", "href": "courses/04-visits-that-arrive-all-day.html#part-3"}]}, {"label": "Stop the\nbad load", "href": "courses/05-stop-the-bad-load.html", "color": "#FB923C", "concepts": [{"label": "Check first", "href": "courses/05-stop-the-bad-load.html#part-1"}, {"label": "Try again", "href": "courses/05-stop-the-bad-load.html#part-2"}, {"label": "Who starts it", "href": "courses/05-stop-the-bad-load.html#part-3"}]}, {"label": "Who may\nsee it", "href": "courses/06-who-may-see-it.html", "color": "#F87171", "concepts": [{"label": "Just enough", "href": "courses/06-who-may-see-it.html#part-1"}, {"label": "Codes, not names", "href": "courses/06-who-may-see-it.html#part-2"}, {"label": "Who opened it", "href": "courses/06-who-may-see-it.html#part-3"}]}]};</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

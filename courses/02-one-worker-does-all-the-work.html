@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Why a Spark job waits for one worker, how to find the group that is too big, how to split it without changing the report, and where to run the job. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="One worker does all the work - learn aws data engineer with phoebe">
+<meta property="og:description" content="Session 2 of 6. Why a Spark job waits for one worker, how to find the group that is too big, how to split it without changing the report, and where to run the job. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/courses/02-one-worker-does-all-the-work.html">
+<!-- social:end -->
+<title>Session 2 · One worker does all the work - learn aws data engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-data-engineer-with-phoebe</a> / Session 2 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Data Engineer with Phoebe · Session 2 of 6</div>
+<h1>One worker does <span class="accent">all the work</span></h1>
+<p class="sub">More workers, a larger bill, and the job is still slow. This session shows how to find the group that blocks a Spark job, and how to split it without changing the result.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Share, split, choose</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">The visits are in S3. Every night, a job joins 60 million visits with the patients and builds the reports. It takes four hours. Somebody doubled the number of workers. The bill doubled too, and the job became 18 minutes faster.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A job that takes about one hour instead of four, a much smaller bill, and proof that the report is the same.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers how Spark shares out work</span><h2>The same key, the same worker</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Spark cuts a job into tasks and gives them to many workers. To join or to count, all rows with the same key must meet in one place. So Spark sends them there. This step is called a <strong>shuffle</strong>.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Workers first read files. Then every row is sent to the worker that owns its key. This is called a shuffle. One worker gets all visits of walk-in patients, and the others wait for it.">
+<defs><filter id="eaSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="eaAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.eaH{font:800 13px Inter,sans-serif;fill:#1B2038}.eaS{font:400 12px Inter,sans-serif;fill:#1B2038}.eaA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#eaSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="60" width="170" height="42" rx="10" fill="#C3CCEA"/><rect x="560" y="60" width="290" height="42" rx="10" fill="#FFFFFF"/><rect x="30" y="122" width="170" height="42" rx="10" fill="#C3CCEA"/><rect x="560" y="122" width="290" height="42" rx="10" fill="#86DDB8"/><rect x="30" y="184" width="170" height="42" rx="10" fill="#C3CCEA"/><rect x="560" y="184" width="290" height="42" rx="10" fill="#FFFFFF"/><path d="M204 81 L555 81" marker-end="url(#eaAr)"/><path d="M204 81 L555 143" marker-end="url(#eaAr)"/><path d="M204 81 L555 205" marker-end="url(#eaAr)"/><path d="M204 143 L555 81" marker-end="url(#eaAr)"/><path d="M204 143 L555 143" marker-end="url(#eaAr)"/><path d="M204 143 L555 205" marker-end="url(#eaAr)"/><path d="M204 205 L555 81" marker-end="url(#eaAr)"/><path d="M204 205 L555 143" marker-end="url(#eaAr)"/><path d="M204 205 L555 205" marker-end="url(#eaAr)"/></g>
+<text class="eaA" x="30" y="40">READ</text><text class="eaA" x="330" y="40">SHUFFLE</text><text class="eaA" x="560" y="40">JOIN</text><text class="eaH" x="46" y="86">Worker 1</text><text class="eaH" x="576" y="86">P-0002, P-0117, ...</text><text class="eaH" x="46" y="148">Worker 2</text><text class="eaH" x="576" y="148">P-0000: all walk-in visits</text><text class="eaH" x="46" y="210">Worker 3</text><text class="eaH" x="576" y="210">P-0031, P-0248, ...</text><text class="eaS" x="30" y="270">The same number always goes to the same worker. Without this, the worker could not join or count.</text></svg><figcaption>🔍 Click to zoom - every row travels to the worker that owns its patient number</figcaption></figure>
+<p>Reception gives every walk-in visit the patient number P-0000. That is 35% of all visits, with one key, so they all go to one worker. This is called <strong>data skew</strong>.</p>
+<p><strong>Try it.</strong> The reports must be ready in less than one hour. What do you change first?</p>
+<div class="lp-box" id="skew-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Find it in two minutes<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>In the Spark screen of the Glue console, open the slowest stage. Look at the table with the smallest, middle and largest task. If the largest task is many times longer than the middle one, a group is too big. If all tasks are slow, you have a different problem.</p><p>Then ask the data which group it is:</p><div class='prompt-box good'><span class='label'>★ The twenty largest groups</span>SELECT patient, count(*) AS n
+FROM visits
+GROUP BY patient
+ORDER BY n DESC
+LIMIT 20</div></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers splitting a heavy group</span><h2>Cut the big group into pieces</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Give the heavy key a second part: P-0000 becomes P-0000#0, P-0000#1, and so on. Now the pieces go to different workers. This is called <strong>salting</strong>.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bar charts with ten workers each, from the drill. Before the split, worker 6 needs 246 minutes and most others about 30. After it, the busiest worker needs 71 minutes.">
+<defs><filter id="ebSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="ebAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.ebH{font:800 13px Inter,sans-serif;fill:#1B2038}.ebS{font:400 12px Inter,sans-serif;fill:#1B2038}.ebA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#ebSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="64" y="70" width="35" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="91" width="39" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="112" width="38" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="133" width="38" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="154" width="48" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="175" width="300" height="14" rx="4" fill="#86DDB8"/><rect x="64" y="196" width="33" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="217" width="41" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="238" width="41" height="14" rx="4" fill="#C3CCEA"/><rect x="64" y="259" width="120" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="70" width="84" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="91" width="71" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="112" width="81" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="133" width="66" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="154" width="70" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="175" width="64" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="196" width="64" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="217" width="75" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="238" width="71" height="14" rx="4" fill="#C3CCEA"/><rect x="514" y="259" width="87" height="14" rx="4" fill="#86DDB8"/></g>
+<text class="ebS" x="30" y="82">1</text><text class="ebS" x="30" y="103">2</text><text class="ebS" x="30" y="124">3</text><text class="ebS" x="30" y="145">4</text><text class="ebS" x="30" y="166">5</text><text class="ebS" x="30" y="187">6</text><text class="ebH" x="372" y="187">246 min</text><text class="ebS" x="30" y="208">7</text><text class="ebS" x="30" y="229">8</text><text class="ebS" x="30" y="250">9</text><text class="ebS" x="30" y="271">10</text><text class="ebS" x="480" y="82">1</text><text class="ebS" x="480" y="103">2</text><text class="ebS" x="480" y="124">3</text><text class="ebS" x="480" y="145">4</text><text class="ebS" x="480" y="166">5</text><text class="ebS" x="480" y="187">6</text><text class="ebS" x="480" y="208">7</text><text class="ebS" x="480" y="229">8</text><text class="ebS" x="480" y="250">9</text><text class="ebS" x="480" y="271">10</text><text class="ebH" x="609" y="271">71 min</text><text class="ebA" x="30" y="48">BEFORE: THE JOB ENDS WITH WORKER 6</text><text class="ebA" x="480" y="48">AFTER: THE TWO HEAVY GROUPS ARE SPLIT</text><text class="ebS" x="30" y="312">One bar is one worker. You pay for all ten until the longest bar ends.</text></svg><figcaption>🔍 Click to zoom - the same rows and the same ten workers, calculated from the drill's data</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Do not forget the other side<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>The visits now look for patient P-0000#7. There is only P-0000 in the patients table, so nothing matches. Copy that one patient row, once for each piece.</p><p>In a left join, you get no error if you forget it. The area is simply empty. In the drill, 2,820 of 6,000 lines lose their area this way.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Try the easy ways first<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Situation</th><th>Do this</th></tr><tr><td><strong>The key means nothing, like &quot;unknown&quot;</strong></td><td>Do not join these rows. Take them out, and add them again at the end</td></tr><tr><td><strong>The other table is small</strong></td><td>Send a copy to every worker (broadcast join). Then no visit has to travel. By default, Spark does this by itself below 10 MB</td></tr><tr><td><strong>A join of two large tables</strong></td><td>Let Spark split the heavy part. This is on by default in Glue 4.0 and later</td></tr><tr><td><strong>Spark does not do it, or the heavy step is not a join</strong></td><td>Split it yourself</td></tr></table><p>Spark calls this adaptive query execution. By default it splits a part only if it is larger than 256 MB, and more than five times the middle size. It does this for sort-merge joins. For other steps, look at the Spark screen.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>The same split in PySpark<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Heavy keys only</span>from pyspark.sql import functions as F
+heavy, pieces = ["P-0000", "P-0001"], 50
+
+visits = visits.withColumn("piece",
+    F.when(F.col("patient").isin(heavy), (F.rand(seed=1) * pieces).cast("int"))
+     .otherwise(F.lit(0)))
+numbers = spark.range(pieces).select(F.col("id").cast("int").alias("piece"))
+patients = (patients.filter(F.col("patient").isin(heavy)).crossJoin(numbers)
+    .unionByName(patients.filter(~F.col("patient").isin(heavy)).withColumn("piece", F.lit(0))))
+
+joined = visits.join(patients, ["patient", "piece"], "left")</div><p>Splitting changes sums that you calculate for each patient: you get one sum for each piece. Add the pieces together in a second step. This works for sums and counts. It does not work for an average or a middle value, so keep the sum and the count, and divide at the end.</p><p><a href="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/">Google Data Cloud ↗</a> shows the case with a small table.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers files, workers and services</span><h2>Where to run it</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">When the work is shared fairly, the number of workers matters again. Now you can choose: twice the workers, half the time, nearly the same price.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Small files cost time too<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A million tiny files have to be listed and opened, one by one. In AWS Glue, <code>groupFiles</code> reads many of them together. Better: write larger files. Files of 128 MB to 1 GB are a common goal. Then a reader opens fewer files, and it can still work in parallel.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Glue or EMR Serverless?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Question</th><th>AWS Glue</th><th>Amazon EMR Serverless</th></tr><tr><td><strong>What is it?</strong></td><td>Spark jobs, with a data catalog, crawlers and quality rules</td><td>Spark and Hive jobs, with more choice of versions and settings</td></tr><tr><td><strong>You pay for</strong></td><td>DPU hours. One DPU is 4 vCPU and 16 GB</td><td>vCPU and memory, each by the hour</td></tr><tr><td><strong>Good when</strong></td><td>A small team wants jobs and nothing to look after</td><td>You already have Spark jobs, or you need full control of the settings</td></tr><tr><td><strong>Example price</strong></td><td>$0.44 for one DPU hour</td><td>About $0.30 for 4 vCPU and 16 GB for one hour</td></tr></table><p>Prices for US East, read in December 2026. The cheaper hour is not always the cheaper job. Run your job on both, once, and compare the bills.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>When nobody waits for the job<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Glue has a cheaper kind of run, called Flex: $0.29 instead of $0.44. It may start later, and it can lose workers while it runs. Good for tests and weekly jobs. Not good for reports that must be ready at seven.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Why did it get slower this month?</strong> The walk-in group grows with every new clinic. Write the size of the largest group in your log each night. Then you see it before the job is late.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Find the heavy group and split it</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">6,000 lines stand for 60 million visits. Find out who blocks the job, split that group, and prove that the report is still the same. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="2" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Guess first (2 min).</strong> Open <code>starter/session-02/visits.csv</code>. Which patient number do you see again and again? How long would the job take with 40 workers instead of 10? Write down your guess.</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-02
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (18 min).</strong> Start with <code>share</code> and <code>clock</code>, and you can see the problem. Then repair it.</p><div class="prompt-box good"><span class="label">★ The five functions</span>share(rows, workers)             rows for each worker
+clock(sizes)                     minutes and dollars
+heavy(rows, workers)             keys above one fair share
+split(visits, keys, pieces)      P-0000#0, P-0000#1, ...
+copies(patients, keys, pieces)   the same pieces on the other side</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Compare your guess with the third line of the table.</p><div class="prompt-box good"><span class="label">★ What you should see</span>rows for each of 10 workers: [283, 322, 307, 309, 395, 2455, 272, 335, 339, 983]
+too heavy: P-0000 (2100 rows), P-0001 (720 rows) 
+
+                                   busiest  minutes  dollars
+10 workers, as it is                  2455      246    18.00
+20 workers, as it is                  2285      228    33.51
+40 workers, as it is                  2177      218    63.86
+10 workers, heavy in 10 pieces        1260      126     9.24
+10 workers, heavy in 50 pieces         708       71     5.19
+20 workers, heavy in 100 pieces        360       36     5.28
+
+same report after the split: True
+if you forget the copies:    2820 rows lose their area</div></div><div class="step"><p><strong>Tell the manager (3 min).</strong> Out loud, in under a minute: why did more workers not help, and what did you do? Do not say &quot;shuffle&quot; or &quot;salt&quot;. Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "The job was slow because one worker did a third of the work, and the others waited. All walk-in patients share one number, so they always landed on the same worker. More workers just meant more waiting. I cut that group into pieces. The job now takes about 70 minutes instead of four hours, and costs about 5 dollars a night instead of 18. The numbers in the report are exactly the same. I compared them for every area."</p></div><div class="callout tip"><p><strong>Why 50 pieces for 10 workers?</strong> With only 10 pieces, chance puts several of them on the same worker. The table shows it: 126 minutes. Many small pieces even out better. But do not take 10,000: the patient row is copied for each one.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def share(rows: list[dict], workers: int) -&gt; list[int]:
+    """How many rows each worker gets: a list with one number for each worker, also when it is 0."""
+    sizes = [0] * workers
+    for row in rows:
+        sizes[worker_for(row["key"], workers)] += 1
+    return sizes
+
+
+def clock(sizes: list[int]) -&gt; tuple[float, float]:
+    """(minutes, dollars) for the job. It ends when the busiest worker ends, and you pay for all of them until then."""
+    minutes = max(sizes) * MINUTES_PER_LINE
+    return minutes, len(sizes) * minutes / 60 * PRICE
+
+
+def heavy(rows: list[dict], workers: int) -&gt; list[str]:
+    """The keys that alone have more rows than one fair share (all rows / workers), sorted."""
+    count = {}
+    for row in rows:
+        count[row["key"]] = count.get(row["key"], 0) + 1
+    return sorted(key for key, n in count.items() if n &gt; len(rows) / workers)
+
+
+def split(visits: list[dict], keys: list[str], pieces: int) -&gt; list[dict]:
+    """New rows, in which each heavy key is dealt out over `pieces` new keys: P-0000#0, P-0000#1, and so on.
+
+    Give the first row #0, the next one #1, and start again after the last piece. Leave the other rows as they are.
+    """
+    out = []
+    for i, visit in enumerate(visits):
+        out.append({**visit, "key": f"{visit['key']}#{i % pieces}"} if visit["key"] in keys else visit)
+    return out
+
+
+def copies(patients: list[dict], keys: list[str], pieces: int) -&gt; list[dict]:
+    """The other side of the join. The row of a heavy key is needed once for each piece. Others stay single."""
+    out = []
+    for patient in patients:
+        out += [{**patient, "key": f"{patient['key']}#{n}"} for n in range(pieces)] if patient["key"] in keys else [patient]
+    return out
+
+
+def by_area(rows: list[dict]) -&gt; dict:
+    """Given: the report. {area: (visits, fees)}"""
+    out = {}
+    for row in rows:
+        n, fees = out.get(row["area"], (0, 0))
+        out[row["area"]] = (n + 1, fees + int(row["fee"]))
+    return out</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: sums for each patient<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>The manager wants the total fees for each patient. After the split, P-0000 has 50 totals. Write <code>add_up(rows)</code>, which first adds up each piece, and then puts the pieces together. Then try the average fee for each patient. Which two numbers do you have to keep for each piece?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 3</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Show it the first line of the report, and ask how to make the job faster. Does it say &quot;more workers&quot;?</li><li><strong>Look at one table at work.</strong> Count the rows for each customer or product. Is there an &quot;unknown&quot; with far too many?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 2 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · One task of a stage takes 40 minutes. The other 199 take 20 seconds. What do you do first?</p><button class="qopt" type="button">A · Double the workers</button><button class="qopt" type="button">B · Find out which key that task has</button><button class="qopt" type="button">C · Give each worker more memory</button><button class="qopt" type="button">D · Run the job again</button><p class="qwhy">The work cannot be shared, because it belongs to one key. First find the key. Then decide whether to take it out, copy the other side, or split it.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · You split the heavy key of the visits into 50 pieces. The job is fast, and a third of the visits have no area. Why?</p><button class="qopt" type="button">A · 50 pieces are too many</button><button class="qopt" type="button">B · The visits were counted twice</button><button class="qopt" type="button">C · Spark lost some rows</button><button class="qopt" type="button">D · The patient row was not copied for each piece</button><p class="qwhy">The visits now look for P-0000#7, and only P-0000 exists. A left join gives no error. It leaves the area empty.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · The patients table has 4 MB, and the visits have 500 GB. What is the simplest repair for the heavy key?</p><button class="qopt" type="button">A · Send a copy of the patients to every worker</button><button class="qopt" type="button">B · Split the heavy key</button><button class="qopt" type="button">C · Sort both tables</button><button class="qopt" type="button">D · Use larger workers</button><p class="qwhy">With a broadcast join, the visits stay where they are. So it does not matter how many of them have the same patient.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Prescriptive Guidance: tuning AWS Glue for Apache Spark</span><span class="note">Finding skew, shuffles, broadcast joins, small files; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Apache Spark: SQL performance tuning</span><span class="note">Default values: 200 shuffle parts, 10 MB, 256 MB and five times the middle size</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Glue and EMR Serverless price pages</span><span class="note">US East examples. Check your Region</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">File sizes</span><span class="note">128 MB to 1 GB is common advice, not a limit from AWS. Splitting by hand is general Spark practice</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The time for each row is invented, so your job will have other minutes</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 2 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>One long bar</b><span>Find the key before you add workers.</span></div><div class="cheat-item"><b>Same key, same worker</b><span>That is how a shuffle works.</span></div><div class="cheat-item"><b>Unknown key</b><span>Take it out, and add it at the end.</span></div><div class="cheat-item"><b>Small table</b><span>Copy it to every worker.</span></div><div class="cheat-item"><b>Split both sides</b><span>Pieces on one side, copies on the other.</span></div><div class="cheat-item"><b>Prove it</b><span>Same totals before and after.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Reports before the coffee is ready. The night job is fast now. But when the manager opens the report at eight, it takes a minute, because the warehouse reads ten years to show one month. Next, you decide where each row should live.</p></div>
+<footer class="pagefoot"><span>Session 2 of 6 · learn-aws-data-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="01-move-it-while-they-work.html">← Prev: Move it while they work</a> &nbsp;·&nbsp; <a href="03-reports-before-the-coffee.html">Next: Reports before the coffee is ready →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

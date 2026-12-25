@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. Where Amazon Redshift keeps each row, why the order of rows decides how much it reads, how to load without trouble, and when a saved result helps. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Reports before the coffee is ready - learn aws data engineer with phoebe">
+<meta property="og:description" content="Session 3 of 6. Where Amazon Redshift keeps each row, why the order of rows decides how much it reads, how to load without trouble, and when a saved result helps. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-data-engineer-with-phoebe/courses/03-reports-before-the-coffee.html">
+<!-- social:end -->
+<title>Session 3 · Reports before the coffee is ready - learn aws data engineer with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-data-engineer-with-phoebe</a> / Session 3 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Data Engineer with Phoebe · Session 3 of 6</div>
+<h1>Reports before the <span class="accent">coffee is ready</span></h1>
+<p class="sub">One report, forty people, and a minute of waiting. This session shows how to choose where rows live in Amazon Redshift, and in which order, so that it reads less.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Place, sort, save</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">At eight o'clock the manager opens one report: visits and fees for each area, for December. It takes a minute. Forty people do the same between eight and nine. The data is in Amazon Redshift, the AWS data warehouse, and nobody ever chose how it is stored there.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A design for two tables that you can defend with numbers, and a short list of what to check when a warehouse is slow.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers where the rows live</span><h2>Keep together what you join</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Redshift shares out each table over several slices, and each slice works on its own rows. If you join two tables and the matching rows are in different places, they have to travel first.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two designs. On the left, visits are placed by clinic and patients by patient number, so patient rows have to travel between slices for a join. On the right, both tables are placed by patient number, so each slice already has what it needs.">
+<defs><filter id="faSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="faAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.faH{font:800 13px Inter,sans-serif;fill:#1B2038}.faS{font:400 12px Inter,sans-serif;fill:#1B2038}.faA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#faSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="40" y="84" width="72" height="84" rx="10" fill="#C3CCEA"/><rect x="40" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="132" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="142" y="84" width="72" height="40" rx="10" fill="#C3CCEA"/><rect x="142" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="234" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="244" y="84" width="72" height="30" rx="10" fill="#C3CCEA"/><rect x="244" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="336" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="346" y="84" width="72" height="22" rx="10" fill="#C3CCEA"/><rect x="346" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="460" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="470" y="84" width="72" height="56" rx="10" fill="#C3CCEA"/><rect x="470" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="562" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="572" y="84" width="72" height="52" rx="10" fill="#C3CCEA"/><rect x="572" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="664" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="674" y="84" width="72" height="54" rx="10" fill="#C3CCEA"/><rect x="674" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><rect x="766" y="70" width="92" height="150" rx="10" fill="#FFFFFF"/><rect x="776" y="84" width="72" height="55" rx="10" fill="#C3CCEA"/><rect x="776" y="180" width="72" height="28" rx="10" fill="#E6F8F0"/><path d="M96 226 C130 262 170 262 188 226" marker-end="url(#faAr)"/><path d="M290 226 C240 270 120 270 84 226" marker-end="url(#faAr)"/><path d="M372 226 C350 262 320 262 304 226" marker-end="url(#faAr)"/></g>
+<text class="faA" x="30" y="36">VISITS BY CLINIC, PATIENTS BY NUMBER</text><text class="faA" x="460" y="36">BOTH BY PATIENT NUMBER</text><text class="faS" x="44" y="60">Slice 1</text><text class="faS" x="48" y="100">visits</text><text class="faS" x="48" y="199">patients</text><text class="faS" x="146" y="60">Slice 2</text><text class="faS" x="150" y="100">visits</text><text class="faS" x="150" y="199">patients</text><text class="faS" x="248" y="60">Slice 3</text><text class="faS" x="252" y="100">visits</text><text class="faS" x="252" y="199">patients</text><text class="faS" x="350" y="60">Slice 4</text><text class="faS" x="354" y="100">visits</text><text class="faS" x="354" y="199">patients</text><text class="faS" x="474" y="60">Slice 1</text><text class="faS" x="478" y="100">visits</text><text class="faS" x="478" y="199">patients</text><text class="faS" x="576" y="60">Slice 2</text><text class="faS" x="580" y="100">visits</text><text class="faS" x="580" y="199">patients</text><text class="faS" x="678" y="60">Slice 3</text><text class="faS" x="682" y="100">visits</text><text class="faS" x="682" y="199">patients</text><text class="faS" x="780" y="60">Slice 4</text><text class="faS" x="784" y="100">visits</text><text class="faS" x="784" y="199">patients</text><text class="faS" x="30" y="284">Slice 1 has the most visits, so the others wait for it</text><text class="faS" x="460" y="284">Nothing travels, and all slices finish together</text></svg><figcaption>🔍 Click to zoom - left: patient rows travel for every join. Right: they are already there</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Four ways to place a table<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Style</th><th>What it does</th><th>Good for</th></tr><tr><td><strong>KEY</strong></td><td>The same value in one column always goes to the same slice</td><td>Two large tables that you often join on this column</td></tr><tr><td><strong>ALL</strong></td><td>A full copy on every node</td><td>Small tables that change slowly, such as clinics</td></tr><tr><td><strong>EVEN</strong></td><td>Deals the rows out like cards</td><td>A table that you do not join</td></tr><tr><td><strong>AUTO</strong></td><td>Redshift chooses, and can change its mind later</td><td>The start. This is the default</td></tr></table><p>For KEY, choose a column with many different values and no giant group. With the walk-in number P-0000 from session 2, one slice would get a third of all visits.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Ask Redshift what travels<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Write <code>EXPLAIN</code> in front of a slow query. Look at the lines with a join.</p><table class="clean"><tr><th>You read</th><th>It means</th></tr><tr><td><strong><code>DS_DIST_NONE</code> or <code>DS_DIST_ALL_NONE</code></strong></td><td>Nothing travels</td></tr><tr><td><strong><code>DS_DIST_INNER</code></strong></td><td>One table is sent around</td></tr><tr><td><strong><code>DS_BCAST_INNER</code>, <code>DS_DIST_BOTH</code></strong></td><td>A whole table is copied to all nodes, or both are sent around. AWS calls these two not good</td></tr></table></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers order, loading and keys</span><h2>Read one block, not forty</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Redshift keeps each column in blocks of 1 MB, and it remembers the smallest and the largest value of each block. If the day you want cannot be in a block, it does not open it.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The top row shows ten blocks as loaded. Each block has visits from all ten years, so all of them may contain December 2026. The bottom row is sorted by day. Only the last block can contain December 2026.">
+<defs><filter id="fbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="fbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.fbH{font:800 13px Inter,sans-serif;fill:#1B2038}.fbS{font:400 12px Inter,sans-serif;fill:#1B2038}.fbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#fbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="170" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="170" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="238" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="238" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="306" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="306" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="374" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="374" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="442" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="442" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="510" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="510" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="578" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="578" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="646" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="646" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="714" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="714" y="140" width="60" height="44" rx="10" fill="#FFFFFF"/><rect x="782" y="50" width="60" height="44" rx="10" fill="#86DDB8"/><rect x="782" y="140" width="60" height="44" rx="10" fill="#86DDB8"/></g>
+<text class="fbA" x="30" y="77">AS LOADED</text><text class="fbA" x="30" y="167">SORTED BY DAY</text><text class="fbS" x="184" y="77">17-26</text><text class="fbS" x="184" y="167">2017</text><text class="fbS" x="252" y="77">17-26</text><text class="fbS" x="252" y="167">2018</text><text class="fbS" x="320" y="77">17-26</text><text class="fbS" x="320" y="167">2019</text><text class="fbS" x="388" y="77">17-26</text><text class="fbS" x="388" y="167">2020</text><text class="fbS" x="456" y="77">17-26</text><text class="fbS" x="456" y="167">2021</text><text class="fbS" x="524" y="77">17-26</text><text class="fbS" x="524" y="167">2022</text><text class="fbS" x="592" y="77">17-26</text><text class="fbS" x="592" y="167">2023</text><text class="fbS" x="660" y="77">17-26</text><text class="fbS" x="660" y="167">2024</text><text class="fbS" x="728" y="77">17-26</text><text class="fbS" x="728" y="167">2025</text><text class="fbS" x="796" y="77">17-26</text><text class="fbS" x="796" y="167">2026</text><text class="fbS" x="170" y="116">Every block may have a visit of December 2026, so all of them are read</text><text class="fbS" x="170" y="208">Only the last block is read. The others are skipped without opening them</text></svg><figcaption>🔍 Click to zoom - each block remembers its smallest and largest day</figcaption></figure>
+<p><strong>Try it.</strong> Make this report fast, also for questions that nobody has asked before.</p>
+<div class="lp-box" id="place-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Sort by what you filter<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Most reports ask for a time, so sort by day. With two columns, the order matters: a key on clinic and then day helps if you ask for one clinic. If you ask only for a day, it helps less. In the drill, it reads 4 blocks instead of 1.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Loading, and a surprise<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Load with one <code>COPY</code> command for many files, not with many commands at once. AWS warns that Redshift would then load them one after another. Many single <code>INSERT</code> lines are slow too.</p><p>The surprise: you can write PRIMARY KEY, and Redshift will not check it. If you load the same file twice, every visit is there twice, and there is no error. Clean the data before you load it. The rule from session 1 works here too.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Both decisions in SQL<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Table and load</span>CREATE TABLE visits (
+  visit   varchar(12),
+  day     date,
+  patient varchar(12),
+  clinic  varchar(40),
+  fee     int
+)
+DISTSTYLE KEY DISTKEY (patient)
+SORTKEY (day);
+
+COPY visits FROM 's3://your-bucket/visits/'
+IAM_ROLE default
+FORMAT AS PARQUET;</div><p>This was not run in a real warehouse. If you are not sure about the keys, leave both lines out. Redshift then uses AUTO for both, and looks at your queries.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers saved results, and data that stays in S3</span><h2>Do not calculate it twice</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Forty people ask the same question every morning. The best design is still slower than an answer that is already there.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Two kinds of saved answers<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th></th><th>Result cache</th><th>Materialized view</th></tr><tr><td><strong>What is it?</strong></td><td>Redshift remembers the last answer to exactly the same query</td><td>A saved table with the result of a query that you chose</td></tr><tr><td><strong>When does it stop?</strong></td><td>When the data changes, or the query is written differently</td><td>Never, but it can be out of date until the next refresh</td></tr><tr><td><strong>What do you do?</strong></td><td>Nothing, it is on</td><td>Create it, and choose how it is refreshed</td></tr></table><p>Redshift can use a materialized view even if a query does not name it, as long as the view is up to date. Always show the time of the last refresh on the report.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Which door to the data?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>You need</th><th>Look at</th></tr><tr><td><strong>Ten years of old visits, asked for twice a year</strong></td><td>Leave them in S3, and read them with Redshift Spectrum</td></tr><tr><td><strong>A question now and then, and no warehouse at all</strong></td><td>Athena on the files in S3</td></tr><tr><td><strong>Forty people at eight o'clock</strong></td><td>Concurrency scaling: more machines for a short time</td></tr><tr><td><strong>The manager before the night job</strong></td><td>Query priority in workload management (WLM)</td></tr><tr><td><strong>Fresh data from a stream</strong></td><td>Streaming ingestion into a materialized view</td></tr><tr><td><strong>Changes from an Aurora database</strong></td><td>Zero-ETL integration</td></tr></table></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>A saved report in SQL<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Months for each clinic</span>CREATE MATERIALIZED VIEW month_by_clinic
+AUTO REFRESH YES AS
+SELECT date_trunc('month', day) AS month, clinic,
+       count(*) AS visits, sum(fee) AS fees
+FROM visits
+GROUP BY 1, 2;</div><p>Not run in a real warehouse. Sums and counts can often be refreshed by adding only what is new. Some queries have to be calculated again completely.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Is a warehouse needed?</strong> For four clinics and a few reports, Athena on Parquet files may be enough. Redshift Serverless starts at 4 units for $0.375 each per hour (US East, December 2026), and you pay while it works. Ask how many people wait for an answer, and how often.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Place two tables on four slices</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get 4,000 visits and 600 patients. Try four designs, count what has to travel, and count how many blocks one month needs. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="3" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Guess first (2 min).</strong> Which column would you choose to place the visits: clinic, patient or day? Write down one reason.</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-03
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (18 min).</strong> The first three are about the place of a row, the last two about the order.</p><div class="prompt-box good"><span class="label">★ The five functions</span>place(rows, style, column, slices)   KEY, EVEN or ALL
+busiest(placed)                      largest slice / average
+travel(visits, patients)             patient rows that are missing
+blocks(rows, column, size)           smallest and largest value
+to_read(ranges, first, last)         blocks you cannot skip</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Two designs have no travelling rows. What is the price of each?</p><div class="prompt-box good"><span class="label">★ What you should see</span>visits by   patients by    busiest slice  patients travel  patient rows kept
+EVEN        EVEN                   1.00x             1473                600
+clinic      patient                2.29x              876                600
+patient     patient                1.06x                0                600
+EVEN        ALL                    1.00x                0               2400
+
+blocks to read for December 2026
+as loaded                22 of 40
+sorted by day             1 of 40
+sorted by clinic, day     4 of 40</div></div><div class="step"><p><strong>Defend your design (3 min).</strong> Out loud: which design, why, and when would you change your mind? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "I place both tables by patient, and I sort the visits by day. Then no row travels for this join, and the busiest slice has only 6% more than the average. For one month we read 1 block instead of 22. By clinic looks natural, but Mill Lane is so large that one slice does more than double the work. If patients stays small, a copy on every node is just as good. I would change my mind if most questions stop using the patient, or if one patient number gets very large."</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def place(rows: list[dict], style: str, column: str | None = None, slices: int = 4) -&gt; list[list[dict]]:
+    """Share out the rows. The result has one list of rows for each slice.
+
+    "KEY"   use slice_for with the value in `column`
+    "EVEN"  first row to slice 0, next row to slice 1, and so on, then start again
+    "ALL"   every slice gets every row
+    """
+    out = [[] for _ in range(slices)]
+    for i, row in enumerate(rows):
+        if style == "ALL":
+            for part in out:
+                part.append(row)
+        else:
+            out[slice_for(row[column], slices) if style == "KEY" else i % slices].append(row)
+    return out
+
+
+def busiest(placed: list[list[dict]]) -&gt; float:
+    """The largest slice divided by the average slice. 1.0 is perfect."""
+    sizes = [len(part) for part in placed]
+    return max(sizes) / (sum(sizes) / len(sizes))
+
+
+def travel(visits: list[list[dict]], patients: list[list[dict]]) -&gt; int:
+    """How many patient rows have to travel, so that each slice can join its own visits.
+
+    A slice needs each of its patients once, however many visits they have. Do not count a patient that is already there.
+    """
+    total = 0
+    for mine, there in zip(visits, patients):
+        total += len({v["patient"] for v in mine} - {p["patient"] for p in there})
+    return total
+
+
+def blocks(rows: list[dict], column: str, size: int = 100) -&gt; list[tuple[str, str]]:
+    """Cut the rows into blocks of `size`, in the given order. For each block: (smallest, largest) value in `column`."""
+    out = []
+    for i in range(0, len(rows), size):
+        values = [row[column] for row in rows[i:i + size]]
+        out.append((min(values), max(values)))
+    return out
+
+
+def to_read(ranges: list[tuple[str, str]], first: str, last: str) -&gt; int:
+    """How many blocks may hold a value from `first` to `last`, both included. The others can be skipped."""
+    return sum(low &lt;= last and high &gt;= first for low, high in ranges)</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: a second question<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>The clinics ask a new question: all visits of one clinic, in ten years. Count the blocks for each of the three orders. Is there one order that is good for both questions? Then add 35% walk-in visits with the number P-0000, and look at your best design again.</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 4</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Give it only the two table definitions and ask for keys. Does it ask how the tables are used?</li><li><strong>Choose one slow report at work.</strong> Which column does it filter, and which column does it join? Is the data stored that way?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 3 in your passport.</p><div class="quiz-q" data-answer="2"><p class="qtext">1 · Two large tables are often joined on the customer number. How do you place them?</p><button class="qopt" type="button">A · Both evenly</button><button class="qopt" type="button">B · The larger one by day, the smaller one evenly</button><button class="qopt" type="button">C · Both by customer number</button><button class="qopt" type="button">D · Both as a copy on every node</button><p class="qwhy">Rows with the same customer number then live on the same slice, and nothing travels. Check that no single customer is huge. Copies of a large table cost a lot of space and time.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · You load the same file into Redshift twice. The table has a PRIMARY KEY. What happens?</p><button class="qopt" type="button">A · Every row is there twice</button><button class="qopt" type="button">B · The second load fails</button><button class="qopt" type="button">C · The rows are replaced</button><button class="qopt" type="button">D · Redshift ignores the second file</button><p class="qwhy">In Redshift, a primary key is only information for the planner. It is not checked. Remove double rows before you load, or replace the whole day.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">3 · The table is sorted by clinic and then by day. Which question gets the most help?</p><button class="qopt" type="button">A · All visits in December</button><button class="qopt" type="button">B · Mill Lane in December</button><button class="qopt" type="button">C · All visits of patient P-0117</button><button class="qopt" type="button">D · The total of all fees</button><p class="qwhy">The first column of the sort key matters most. If you name the clinic and the day, Redshift can skip almost everything.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon Redshift Database Developer Guide</span><span class="note">Distribution styles, sort keys, EXPLAIN words, COPY, materialized views, result cache; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified Data Engineer - Associate exam guide</span><span class="note">Tasks 2.1 and 2.4 in part: choosing a store, designing tables</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Spectrum, concurrency scaling, workload management, streaming ingestion, zero-ETL</span><span class="note">Named, so that you know when to look. Not practised here</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">The seconds in the exercise</span><span class="note">Invented for teaching. Only the counts in the drill are calculated from data</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The visits, patients and fees are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 3 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>KEY</b><span>Two large tables, one join column.</span></div><div class="cheat-item"><b>ALL</b><span>Small tables that change slowly.</span></div><div class="cheat-item"><b>Sort key</b><span>The column that you filter, usually a day.</span></div><div class="cheat-item"><b>EXPLAIN</b><span>Look for BCAST and DIST_BOTH.</span></div><div class="cheat-item"><b>Primary key</b><span>Not checked. Clean before you load.</span></div><div class="cheat-item"><b>Saved report</b><span>Show when it was last refreshed.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Visits that arrive all day. The reports are ready before the coffee. Now reception wants a screen in the waiting room that changes while people walk in. A night job cannot do that.</p></div>
+<footer class="pagefoot"><span>Session 3 of 6 · learn-aws-data-engineer-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="02-one-worker-does-all-the-work.html">← Prev: One worker does all the work</a> &nbsp;·&nbsp; <a href="04-visits-that-arrive-all-day.html">Next: Visits that arrive all day →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
