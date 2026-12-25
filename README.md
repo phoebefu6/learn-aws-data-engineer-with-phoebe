@@ -19,4 +19,5 @@ Run a drill: `cd starter/session-01 && python3 -m unittest -v`. Run the tests ag
 
 Brackenhall Clinics is constructed for teaching. Nothing here is medical or legal advice. AWS facts were read on AWS's own pages in
 December 2026 and change often. The lab creates resources in your AWS account and costs about $1: read the files in `lab/` first, and
-remove everything when you finish. It has not been run on a real account yet. This is not an AWS product.
+remove everything when you finish. Its two Spark jobs were tested with Spark 3.5.6 on one Mac. The lab has
+not been run on a real AWS account yet. This is not an AWS product.

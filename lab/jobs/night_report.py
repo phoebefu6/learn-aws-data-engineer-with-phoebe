@@ -33,7 +33,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bucket", required=True)
     parser.add_argument("--plan", choices=["plain", "spark", "split"], default="plain")
-    parser.add_argument("--rows", type=int, default=60_000_000)
+    parser.add_argument("--rows", type=int, default=200_000_000)
     args, _ = parser.parse_known_args(sys.argv[1:])  # Glue adds arguments of its own
 
     from pyspark.sql import SparkSession
@@ -42,8 +42,11 @@ def main() -> None:
     spark.conf.set("spark.sql.adaptive.autoBroadcastJoinThreshold", -1)
     spark.conf.set("spark.sql.adaptive.skewJoin.enabled", str(args.plan == "spark").lower())
 
+    # Spark normally packs small parts together. Here all 200 stay apart, so that the long one is easy to see.
+    spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "false")
+
     spark.range(args.rows).createOrReplaceTempView("numbers")
-    sql = queries(args.plan, args.rows // 20)
+    sql = queries(args.plan, args.rows // 100)
     for name in ("visits", "patients"):
         spark.sql(sql[name]).createOrReplaceTempView(name)
     start = time.time()

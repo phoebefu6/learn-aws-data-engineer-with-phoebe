@@ -3,7 +3,7 @@ import re
 import pagelib
 from pagelib import *
 code = lambda label, c: f'<div class="prompt-box good"><span class="label">★ {label}</span>{esc(c)}</div>'
-f1 = fig("la", 330, "Two Glue jobs. The night report makes 60 million invented visits and writes a report for each plan. The load job reads a file from the waiting area, checks it and writes one day. Athena reads both results.",
+f1 = fig("la", 330, "Two Glue jobs. The night report makes 200 million invented visits and writes a report for each plan. The load job reads a file from the waiting area, checks it and writes one day. Athena reads both results.",
  "two jobs, one bucket, and Athena to look at the results",
  R(30,76,140,60)+R(30,196,140,60)+R(240,76,170,60,C["warm"])+R(240,196,170,60,C["soft"])+R(470,76,150,60)+R(470,196,150,60)+R(700,136,150,60,C["soft"])
  +A("la","M174 106 L235 106")+A("la","M174 226 L235 226")+A("la","M414 106 L465 106")+A("la","M414 226 L465 226")+A("la","M624 112 L695 152")+A("la","M624 220 L695 180"),
@@ -36,17 +36,17 @@ body += sec("deploy","Step 1","Put it on AWS","",'<p class="lede">One file, <cod
  +step("<strong>Find three things in the file.</strong> How many workers does each job get? What may the jobs read? What stops a run that never ends?")
  +step("<strong>Deploy it.</strong>","★ In the lab folder",DEPLOY)
  +step("<strong>Copy the two programs and the three files.</strong> If you open a new window later, run the <code>export</code> line and the <code>BUCKET=</code> command again.","★ Fill the bucket",FILL)+'</div>')
-body += sec("slow","Step 2","The slow run","",'<p class="lede">The job makes 60 million invented visits. 60% of them are walk-ins with the number P-0. That is more than in the drill, so that you can see the effect with only two workers.</p><div class="steps">'
+body += sec("slow","Step 2","The slow run","",'<p class="lede">The job makes 200 million invented visits. 60% of them are walk-ins with the number P-0. That is more than in the drill, so that you can see the effect with only two workers.</p><div class="steps">'
  +step("<strong>Guess first.</strong> Two workers do the work, and each can do four tasks at once. If one task has 60% of the rows, how many of the eight places are busy at the end?")
  +step("<strong>Start it, and wait.</strong> Write down the seconds.","★ As it is","bash run.sh brackenhall-night-report --plan plain")
- +step("<strong>Find the long bar.</strong> In the Glue console, open the job, then the run, then the Spark UI. Choose the slowest stage, and open the event timeline. Take a picture of it. In the table with the task times, compare the middle value with the largest one.")
- +step("<strong>Let Spark try.</strong> In this run, Spark may split a part that is too big. Look at the timeline again. Did it do anything? By default, a part must be larger than 256 MB. Your answer is the answer here.","★ Spark repairs it, perhaps","bash run.sh brackenhall-night-report --plan spark")+'</div>')
+ +step("<strong>Find the long bar.</strong> In the Glue console, open the job, then the run, then the Spark UI. Choose the slowest stage, and open the event timeline. Take a picture of it. In the table with the task times, compare the middle value with the largest one. In a test on one Mac, the middle was 0.2 seconds and the longest was about 38. Your times will be different, but the picture should be the same.")
+ +step("<strong>Let Spark try.</strong> In this run, Spark may split a part that is too big. Look at the timeline again. The long bar should still be there.","★ Let Spark try","bash run.sh brackenhall-night-report --plan spark")+'</div>'+tip("Why does Spark leave it alone?","By default, Spark only splits a part that is larger than 256 MB. It looks at the size after compression. The walk-in rows are almost all the same, so 120 million of them need only about 37 MB. For Spark this is a small part, but it is still 120 million rows of work. So look at the time of a task and its number of rows, not only at its size."))
 body += sec("repair","Step 3","The repair","",'<p class="lede">Now with 50 pieces, as in session 2.</p><div class="steps">'
  +step("<strong>Read the query first.</strong> Open <code>jobs/night_report.py</code>, and find both sides of the split: the pieces of the visits, and the copies of the patient.")
- +step("<strong>Run it, and look at the timeline.</strong> The long bar should be gone.","★ Split","bash run.sh brackenhall-night-report --plan split")
+ +step("<strong>Run it, and look at the timeline.</strong> The long bar should be gone. On the same Mac, the longest task went from about 38 seconds to 2 or 3, and the job from 54 seconds to 35.","★ Split","bash run.sh brackenhall-night-report --plan split")
  +step("<strong>Compare the reports.</strong> The three columns must be the same in every line. If not, the repair is wrong, however fast it is.","★ Same report?",COMPARE)
  +step("<strong>Calculate the prices.</strong> Seconds / 3600 x 3 workers x $0.44. Write both numbers next to your pictures.")
- +'</div>'+tip("Compare the right times.","The whole run also contains the start of the machines and the making of the rows. The program prints its own seconds for the join and the report. You find them in the output log of the run. Use both numbers, and say which is which."))
+ +'</div>'+tip("Compare the right times.","The whole run also contains the start of the machines and the making of the rows. The program prints its own seconds for the join and the report. You find them in the output log of the run. Use both numbers, and say which is which. The whole run gets shorter by less than the long bar does, because making the rows takes the same time as before."))
 body += sec("break","Step 4","Break it on purpose","",'<p class="lede">One good file, one with a renamed column. The job takes a file from the waiting area, checks it, and replaces that day.</p><div class="steps">'
  +step("<strong>Load a good day.</strong> Then ask Athena. You should see 88 visits on 19 January.","★ A good file",load(19,"jan-19.csv")+"\n"+DAYS)
  +step("<strong>Load the file with &quot;amount&quot;.</strong> The run should end as <code>FAILED</code>, with a message that names the column. Ask Athena again. Nothing should have changed.","★ A bad file",load(20,"jan-20.csv")+"\n"+DAYS)
@@ -66,8 +66,8 @@ body += sec("official","Sources covered","What this lab uses, and where it came 
  (1,"AWS Glue Developer Guide","Versions, workers, Spark UI, job arguments, logs; read 2026-12-25"),
  (1,"Athena User Guide","Iceberg tables, changing rows, the limit for each query; read 2026-12-25"),
  (1,"AWS price pages for Glue and Athena","US East, read 2026-12-25. The price of an S3 request was not checked"),
- (1,"The queries and checks in the lab folder","Tested in DuckDB with 2 million rows: the same report with and without the split. The template passed AWS's template checker"),
- (0,"The Spark jobs and the times","They have not been run in Spark or on a real account yet. How long the bar is, and what Spark repairs by itself, you find out in steps 2 and 3"),
+ (1,"The queries and checks in the lab folder","Tested in DuckDB and in Spark: the same report with and without the split. The template passed AWS's template checker"),
+ (0,"The Spark jobs and the times","Both jobs were run with Spark 3.5.6 on one Mac, on 2026-12-25. They have not been run in AWS Glue yet, so the times and prices there are for you to measure"),
  (1,"Brackenhall Clinics","Constructed example. Never use real patient data")])+'</div>')
 body += '<div class="callout next"><span class="nx-pill">Next</span><p>You have done the whole course. Tell the story of the slow job to a friend, in two minutes, with both numbers. Then go back to the <a href="../index.html">course home</a> and repeat the drill that you liked least.</p></div>'
 def frame(page, h1, sub, body, chips, label, time, back, scripts=()):

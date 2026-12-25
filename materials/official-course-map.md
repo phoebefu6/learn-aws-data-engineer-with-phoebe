@@ -23,10 +23,14 @@ Case: Brackenhall Clinics, constructed. Ten years of visits move to AWS while th
 ## Sessions 2 to 6 and the lab (built 2026-12-25)
 - Data and `drill.py` for sessions 2 to 6: `make_drills.py`. Page exercises: `assets/labs.js` (pure `run`, tested in node).
 - 2: P-0000 has 2,100 of 6,000 lines, P-0001 has 720. 246 min and $18.00 become 71 min and $5.19 with 50 pieces.
+- 2: the PySpark example was run on the drill files with Spark 3.5.6: same report before and after the split.
 - 3: distribution and blocks imitated with crc32 on four slices. DDL and materialized view not run in Redshift.
 - 4: shard choice is Kinesis's real MD5 rule. The stream itself is an imitation with tiny limits.
 - 5: Glue rules and Step Functions JSON not deployed.
 - 6: least group size 5 is an example, not a legal limit.
 - Lab: cfn-lint clean; SQL and checks tested in DuckDB with 2 million rows; run.sh and ask.sh tested with a stand-in for the AWS CLI.
-  NOT run: Spark itself, Glue, Athena, real timings. Glue jobs on AWS's Free plan: no clear answer found.
+  Both jobs run with Spark 3.5.6 (the Glue 5.1 version) and Java 17 on one Mac, four places, 2026-12-25. 200 million rows: longest task
+  36 to 38 s before the split and 2 to 3 s after (two runs each). Join and report: 54 s, then 35 s, in the final version. Spark's own skew repair does nothing at its default limits, because the walk-in part is 37 MB compressed;
+  with skewedPartitionThresholdInBytes and advisoryPartitionSizeInBytes at 1 MB it does split (tested with 60 million rows).
+  NOT run: Glue, Athena, the timings there. Glue jobs on AWS's Free plan: no clear answer found.
 - Re-verify prices and service status before delivery.
